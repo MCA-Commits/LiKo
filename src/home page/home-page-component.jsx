@@ -1,222 +1,349 @@
 import React from "react";
+import "./home-page.css";
+
+const posts = [
+  {
+    id: 1,
+    name: "Arun Kumar",
+    username: "@arunkumar",
+    time: "15 minutes ago",
+    avatar: "AK",
+    color: "#346cc7",
+    content:
+      "College life becomes more beautiful when you have amazing friends. Let's create some unforgettable memories together! 💙",
+    likes: 124,
+    comments: 18,
+    tag: "College Life",
+  },
+  {
+    id: 2,
+    name: "Priya S",
+    username: "@priya_s",
+    time: "1 hour ago",
+    avatar: "PS",
+    color: "#6bcf44",
+    content:
+      "A new day, new opportunities and new memories. Wishing everyone a wonderful day! ✨",
+    likes: 89,
+    comments: 12,
+    tag: "Daily Updates",
+  },
+  {
+    id: 3,
+    name: "Karthik R",
+    username: "@karthik_r",
+    time: "3 hours ago",
+    avatar: "KR",
+    color: "#8756c9",
+    content:
+      "Looking forward to meeting new people and making great connections through LIKO! 🤝",
+    likes: 56,
+    comments: 9,
+    tag: "Community",
+  },
+];
+
+const friends = [
+  { name: "Vijay", initials: "V", color: "#346cc7" },
+  { name: "Harish", initials: "H", color: "#8756c9" },
+  { name: "Priya", initials: "P", color: "#ed729f" },
+  { name: "Nithya", initials: "N", color: "#d69b37" },
+  { name: "Arun", initials: "A", color: "#399d72" },
+];
 
 function HomePage() {
   return (
-    <div className="liko-page">
-      {/* NAVIGATION */}
-      <nav className="navbar">
-        <a href="#home" className="logo">
-          LIKO<span>♥</span>
-          <small>LOVE INSURANCE KONGU</small>
-        </a>
-
-        <div className="nav-links">
-          <a href="#home">Home</a>
-          <a href="#about">About Us</a>
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How It Works</a>
-        </div>
-
-        <a href="#join" className="nav-button">
-          Join LIKO <span>♥</span>
-        </a>
-      </nav>
-
-      {/* HERO SECTION */}
-      <section className="hero" id="home">
-        <div className="hero-content">
-          <div className="hero-tag">♥ WELCOME TO LOVE INSURANCE KONGU</div>
-
-          <h1>
-            Love is an emotion.
-            <br />
-            <span>LIKO is a protection.</span>
-          </h1>
-
-          <p>
-            Welcome to LIKO – Love Insurance Kongu! A fun and friendly space
-            where friendship, memories, trust and happiness come together.
-            Because every beautiful connection deserves a little extra care.
-          </p>
-
-          <div className="hero-buttons">
-            <a href="#join" className="primary-button">
-              Discover LIKO ♥
-            </a>
-
-            <a href="#about" className="secondary-button">
-              Explore More →
-            </a>
-          </div>
-
-          <div className="hero-note">
-            ✨ Made with love, for the Kongu community.
+    <div className="liko-app">
+      {/* LEFT SIDEBAR */}
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-icon">L</div>
+          <div>
+            <h2>
+              LIKO<span>.</span>
+            </h2>
+            <small>LOVE INSURANCE KONGU</small>
           </div>
         </div>
 
-        <div className="hero-visual">
-          <div className="heart-circle">
-            <span className="big-heart">♥</span>
-            <span className="floating-heart heart-one">♥</span>
-            <span className="floating-heart heart-two">♥</span>
-            <span className="floating-heart heart-three">♥</span>
-            <div className="heart-caption">
-              <strong>LOVE</strong>
-              <small>CARE • TRUST • TOGETHER</small>
-            </div>
-          </div>
-        </div>
-      </section>
+        <div className="sidebar-heading">MENU</div>
 
-      {/* ABOUT SECTION */}
-      <section className="about section" id="about">
-        <div className="section-tag">ABOUT LIKO</div>
-
-        <h2>
-          More than just a name,
-          <span> it's a feeling.</span>
-        </h2>
-
-        <p className="section-description">
-          LIKO stands for Love Insurance Kongu. We believe that the best college
-          memories are built through meaningful connections, genuine friendships
-          and unforgettable experiences. Our idea is to celebrate love, care and
-          togetherness in a fun and positive way.
-        </p>
-
-        <div className="about-cards">
-          <div className="info-card">
-            <div className="card-icon">💗</div>
-            <h3>Love</h3>
-            <p>Celebrate meaningful connections and special moments.</p>
-          </div>
-
-          <div className="info-card">
-            <div className="card-icon">🤝</div>
-            <h3>Trust</h3>
-            <p>Build relationships with honesty, respect and care.</p>
-          </div>
-
-          <div className="info-card">
-            <div className="card-icon">✨</div>
-            <h3>Memories</h3>
-            <p>Make every moment count and create lasting memories.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURES SECTION */}
-      <section className="features section" id="features">
-        <div className="section-tag">WHY LIKO?</div>
-
-        <h2>
-          A little love,
-          <span> a lot of happiness.</span>
-        </h2>
-
-        <div className="feature-grid">
-          <div className="feature-card">
-            <span>💌</span>
-            <h3>Love Letters</h3>
-            <p>Share sweet messages and express your feelings.</p>
-          </div>
-
-          <div className="feature-card">
-            <span>🫶</span>
-            <h3>Friendship Zone</h3>
-            <p>Celebrate friendship and meaningful connections.</p>
-          </div>
-
-          <div className="feature-card">
-            <span>🎉</span>
-            <h3>Fun Activities</h3>
-            <p>Enjoy exciting activities and memorable experiences.</p>
-          </div>
-
-          <div className="feature-card">
-            <span>💝</span>
-            <h3>Special Moments</h3>
-            <p>Celebrate the little things that make life beautiful.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section className="how-section section" id="how-it-works">
-        <div className="section-tag">HOW IT WORKS</div>
-
-        <h2>
-          Your journey with
-          <span> LIKO starts here.</span>
-        </h2>
-
-        <div className="steps">
-          <div className="step">
-            <div className="step-number">01</div>
-            <h3>Discover</h3>
-            <p>Explore the world of LIKO and learn about us.</p>
-          </div>
-
-          <div className="step">
-            <div className="step-number">02</div>
-            <h3>Connect</h3>
-            <p>Meet people and build meaningful connections.</p>
-          </div>
-
-          <div className="step">
-            <div className="step-number">03</div>
-            <h3>Celebrate</h3>
-            <p>Enjoy moments filled with friendship and happiness.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* JOIN SECTION */}
-      <section className="join-section" id="join">
-        <div className="join-content">
-          <span>♥ SPREAD THE LOVE ♥</span>
-
-          <h2>
-            Every connection
-            <br />
-            has a story.
-          </h2>
-
-          <p>
-            Be part of something special. Discover LIKO and make your Kongu
-            memories unforgettable.
-          </p>
-
-          <a href="mailto:liko@example.com" className="join-button">
-            Get in Touch ♥
+        <nav className="sidebar-menu">
+          <a href="#home" className="menu-item active">
+            <span>⌂</span> Home
           </a>
+          <a href="#feed" className="menu-item">
+            <span>▤</span> News Feed
+          </a>
+          <a href="#messages" className="menu-item">
+            <span>✉</span> Messages
+            <span className="menu-count">3</span>
+          </a>
+          <a href="#friends" className="menu-item">
+            <span>♧</span> Friends
+          </a>
+          <a href="#communities" className="menu-item">
+            <span>◎</span> Communities
+          </a>
+          <a href="#notifications" className="menu-item">
+            <span>♧</span> Notifications
+          </a>
+        </nav>
+
+        <div className="sidebar-heading">PERSONAL</div>
+
+        <nav className="sidebar-menu">
+          <a href="#profile" className="menu-item">
+            <span>♙</span> My Profile
+          </a>
+          <a href="#settings" className="menu-item">
+            <span>⚙</span> Settings
+          </a>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-promo">
+            <div className="promo-heart">♥</div>
+            <h3>Stay Connected!</h3>
+            <p>Make new friends and create beautiful memories.</p>
+            <a href="#friends">Explore Friends →</a>
+          </div>
+
+          <div className="sidebar-user">
+            <div className="user-avatar">S</div>
+            <div className="user-details">
+              <strong>Your Name</strong>
+              <small>LIKO Member</small>
+            </div>
+            <span>•••</span>
+          </div>
         </div>
-      </section>
+      </aside>
 
-      {/* FOOTER */}
-      <footer className="footer">
-        <div className="footer-logo">
-          LIKO<span>♥</span>
-          <small>LOVE INSURANCE KONGU</small>
+      {/* MAIN AREA */}
+      <main className="main-area" id="home">
+        {/* TOP NAVBAR */}
+        <header className="topbar">
+          <div className="mobile-brand">
+            LIKO<span>.</span>
+          </div>
+
+          <div className="search-box">
+            <span>⌕</span>
+            <input
+              type="text"
+              placeholder="Search people, posts and communities..."
+            />
+          </div>
+
+          <div className="topbar-actions">
+            <button className="top-icon" aria-label="Notifications">
+              ♧
+            </button>
+            <button className="top-icon" aria-label="Messages">
+              ✉
+            </button>
+            <div className="top-avatar">S</div>
+          </div>
+        </header>
+
+        <div className="dashboard-content">
+          {/* WELCOME BANNER */}
+          <section className="welcome-banner">
+            <div className="welcome-content">
+              <span className="welcome-tag">♥ YOUR COMMUNITY, YOUR SPACE</span>
+              <h1>Welcome to LIKO!</h1>
+              <p>
+                Connect with friends, share your moments and create
+                unforgettable memories.
+              </p>
+              <a href="#feed" className="welcome-button">
+                Explore Community →
+              </a>
+            </div>
+
+            <div className="welcome-art">
+              <div className="art-circle">
+                <span>♥</span>
+              </div>
+              <div className="art-dot dot-one"></div>
+              <div className="art-dot dot-two"></div>
+              <div className="art-dot dot-three"></div>
+            </div>
+          </section>
+
+          {/* STATISTICS */}
+          <section className="stats-grid">
+            <div className="stat-card">
+              <div className="stat-icon blue-icon">♧</div>
+              <div>
+                <small>Community Members</small>
+                <h2>2,450+</h2>
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-icon green-icon">✉</div>
+              <div>
+                <small>Messages</small>
+                <h2>128</h2>
+              </div>
+            </div>
+
+            <div className="stat-card">
+              <div className="stat-icon purple-icon">♡</div>
+              <div>
+                <small>New Connections</small>
+                <h2>56</h2>
+              </div>
+            </div>
+          </section>
+
+          {/* TWO COLUMN CONTENT */}
+          <div className="content-grid">
+            {/* NEWS FEED */}
+            <section className="feed-section" id="feed">
+              <div className="section-header">
+                <div>
+                  <h2>Community Feed</h2>
+                  <p>See what's happening around you.</p>
+                </div>
+                <button className="filter-button">Latest⌄</button>
+              </div>
+
+              {/* CREATE POST */}
+              <div className="create-post">
+                <div className="user-avatar">S</div>
+                <input
+                  type="text"
+                  placeholder="What's on your mind?"
+                  readOnly
+                />
+                <button className="post-button">+ Create Post</button>
+
+                <div className="post-options">
+                  <button>▧ Photo</button>
+                  <button>☺ Feeling</button>
+                  <button>♧ Activity</button>
+                </div>
+              </div>
+
+              {/* POSTS */}
+              {posts.map((post) => (
+                <article className="post-card" key={post.id}>
+                  <div className="post-header">
+                    <div
+                      className="post-avatar"
+                      style={{ background: post.color }}
+                    >
+                      {post.avatar}
+                    </div>
+
+                    <div className="post-user">
+                      <strong>{post.name}</strong>
+                      <small>
+                        {post.username} · {post.time}
+                      </small>
+                    </div>
+
+                    <button className="more-button">•••</button>
+                  </div>
+
+                  <p className="post-content">{post.content}</p>
+
+                  <span className="post-tag">#{post.tag}</span>
+
+                  <div className="post-stats">
+                    <span>♡ {post.likes} Likes</span>
+                    <span>{post.comments} Comments</span>
+                  </div>
+
+                  <div className="post-actions">
+                    <button>♡ Like</button>
+                    <button>▢ Comment</button>
+                    <button>↗ Share</button>
+                  </div>
+                </article>
+              ))}
+            </section>
+
+            {/* RIGHT SIDEBAR */}
+            <aside className="right-panel">
+              {/* ONLINE FRIENDS */}
+              <div className="panel-card" id="friends">
+                <div className="panel-heading">
+                  <h3>Online Friends</h3>
+                  <a href="#friends">See all</a>
+                </div>
+
+                {friends.map((friend) => (
+                  <div className="friend-item" key={friend.name}>
+                    <div
+                      className="friend-avatar"
+                      style={{ background: friend.color }}
+                    >
+                      {friend.initials}
+                      <span className="online-dot"></span>
+                    </div>
+
+                    <div className="friend-info">
+                      <strong>{friend.name}</strong>
+                      <small>Active now</small>
+                    </div>
+
+                    <button
+                      className="chat-icon"
+                      aria-label={`Message ${friend.name}`}
+                    >
+                      ✉
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* COMMUNITIES */}
+              <div className="panel-card" id="communities">
+                <div className="panel-heading">
+                  <h3>Popular Communities</h3>
+                  <a href="#communities">Explore</a>
+                </div>
+
+                <div className="community-item">
+                  <div className="community-icon blue-icon">🎓</div>
+                  <div>
+                    <strong>KEC Students</strong>
+                    <small>1.2k Members</small>
+                  </div>
+                </div>
+
+                <div className="community-item">
+                  <div className="community-icon green-icon">💻</div>
+                  <div>
+                    <strong>Tech Community</strong>
+                    <small>850 Members</small>
+                  </div>
+                </div>
+
+                <div className="community-item">
+                  <div className="community-icon purple-icon">🎉</div>
+                  <div>
+                    <strong>College Events</strong>
+                    <small>650 Members</small>
+                  </div>
+                </div>
+              </div>
+
+              {/* FOOTER */}
+              <div className="right-footer">
+                <a href="#about">About LIKO</a>
+                <a href="#privacy">Privacy</a>
+                <a href="#terms">Terms</a>
+                <p>© 2026 LIKO Community</p>
+              </div>
+            </aside>
+          </div>
         </div>
-
-        <p>Made with ♥ for love, friendship and happiness.</p>
-
-        <div className="footer-links">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#features">Features</a>
-        </div>
-
-        <div className="copyright">
-          © {new Date().getFullYear()} LIKO - Love Insurance Kongu. All rights
-          reserved.
-        </div>
-
-        <small className="disclaimer">
-          LIKO is a fun community concept, not a real insurance provider.
-        </small>
-      </footer>
+      </main>
     </div>
   );
 }
