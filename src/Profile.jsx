@@ -1,0 +1,588 @@
+import React, { useState, useRef } from "react";
+import "./Profile.css";
+
+const initialProfile = {
+	name: "Pradeep Kumar",
+	username: "pradeep_k",
+	email: "pradeep@example.com",
+	department: "MCA",
+	year: "1st Year",
+	college: "Kongu Engineering College",
+	memberId: "LIKO-2026-074",
+	bio: "Exploring technology, Linux, open source and meeting people who share similar interests. Always curious to learn something new!",
+	dob: "",
+	gender: "Prefer not to say",
+	location: "Tamil Nadu, India",
+	github: "https://github.com/hellopradeep69",
+	instagram: "",
+	linkedin: "",
+	interests: ["Programming", "Linux", "Gaming", "Music", "Technology"],
+	friends: 28,
+	communities: 5,
+	events: 8,
+	studyGroups: 3,
+};
+
+const suggestedInterests = [
+	"Programming", "Linux", "Gaming", "Music",
+	"Photography", "Sports", "Anime", "Reading",
+	"Travelling", "Technology", "Design", "Movies",
+	"Open Source", "AI & ML", "Web Development",
+];
+
+function Profile() {
+	const [profile, setProfile] = useState(initialProfile);
+	const [editOpen, setEditOpen] = useState(false);
+	const [activeTab, setActiveTab] = useState("profile");
+	const [image, setImage] = useState(null);
+	const [newInterest, setNewInterest] = useState("");
+	const [message, setMessage] = useState("");
+	const [privacy, setPrivacy] = useState(true);
+	const [notifications, setNotifications] = useState(true);
+	const [showPassword, setShowPassword] = useState(false);
+
+	const fileRef = useRef(null);
+
+	const updateField = (field, value) => {
+		setProfile(prev => ({ ...prev, [field]: value }));
+	};
+
+	const addInterest = (interest) => {
+		const value = interest.trim();
+		if (!value) return;
+
+		if (profile.interests.some(i => i.toLowerCase() === value.toLowerCase())) {
+			setMessage("Interest already added!");
+			return;
+		}
+
+		updateField("interests", [...profile.interests, value]);
+		setNewInterest("");
+		setMessage("");
+	};
+
+	const removeInterest = (interest) => {
+		updateField(
+			"interests",
+			profile.interests.filter(item => item !== interest)
+		);
+	};
+
+	const handleImage = (e) => {
+		const file = e.target.files?.[0];
+		if (!file) return;
+
+		if (!file.type.startsWith("image/")) {
+			setMessage("Please select a valid image.");
+			return;
+		}
+
+		if (file.size > 5 * 1024 * 1024) {
+			setMessage("Image must be smaller than 5 MB.");
+			return;
+		}
+
+		const reader = new FileReader();
+		reader.onload = () => setImage(reader.result);
+		reader.readAsDataURL(file);
+	};
+
+	const saveProfile = (e) => {
+		e.preventDefault();
+
+		if (!profile.name.trim() || !profile.department.trim()) {
+			setMessage("Name and department are required.");
+			return;
+		}
+
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) {
+			setMessage("Please enter a valid email address.");
+			return;
+		}
+
+		setEditOpen(false);
+		setMessage("Profile updated successfully!");
+		setTimeout(() => setMessage(""), 3000);
+	};
+
+	const logout = () => {
+		if (window.confirm("Are you sure you want to logout?")) {
+			alert("Logout is a frontend demonstration. Connect your authentication system here.");
+		}
+	};
+
+	const Avatar = ({ large = false }) => (
+		<div className={`avatar ${large ? "avatar-large" : ""}`}>
+			{image ? (
+				<img src={image} alt="Profile" />
+			) : (
+				profile.name.charAt(0).toUpperCase()
+			)}
+		</div>
+	);
+
+	return (
+		<div className="liko-profile">
+
+			{/* Sidebar */}
+			<aside className="profile-sidebar">
+				<div className="brand">
+					<span className="brand-icon">L</span>
+					<span>LIKO<span className="brand-dot">.</span></span>
+				</div>
+
+				<p className="sidebar-label">MENU</p>
+
+				<button
+					className={activeTab === "profile" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("profile")}
+				>
+					<span>⌂</span> My Profile
+				</button>
+
+				<button
+					className="nav-item"
+					onClick={() => alert("Student discovery coming soon!")}
+				>
+					<span>♧</span> Discover People
+				</button>
+
+				<button
+					className="nav-item"
+					onClick={() => alert("Communities coming soon!")}
+				>
+					<span>◎</span> Communities
+				</button>
+
+				<button
+					className="nav-item"
+					onClick={() => alert("Events coming soon!")}
+				>
+					<span>▦</span> Events
+				</button>
+
+				<div className="sidebar-bottom">
+					<p className="sidebar-label">ACCOUNT</p>
+					<button
+						className="nav-item"
+						onClick={() => setActiveTab("settings")}
+					>
+						<span>⚙</span> Settings
+					</button>
+
+					<div className="sidebar-user">
+						<Avatar />
+						<div>
+							<strong>{profile.name}</strong>
+							<small>{profile.department} Student</small>
+						</div>
+					</div>
+				</div>
+			</aside>
+
+			{/* Main Content */}
+			<main className="profile-main">
+
+				<header className="topbar">
+					<div>
+						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : "Settings"}</p>
+						<h2>{activeTab === "profile" ? "My Profile" : "Account Settings"}</h2>
+					</div>
+
+					<div className="topbar-right">
+						<span className="online-status"><i /> Online</span>
+						<button className="notification-btn" onClick={() => alert("You're all caught up!")}>♧</button>
+					</div>
+				</header>
+
+				{message && <div className="success-message">{message}</div>}
+
+				{activeTab === "profile" ? (
+					<>
+						{/* Profile Hero */}
+						<section className="profile-hero">
+							<div className="hero-decoration" />
+							<div className="hero-content">
+								<div className="hero-avatar-wrapper">
+									<Avatar large />
+									<button
+										className="avatar-edit"
+										onClick={() => fileRef.current.click()}
+										title="Upload profile picture"
+									>
+										✎
+									</button>
+									<input
+										ref={fileRef}
+										type="file"
+										accept="image/*"
+										hidden
+										onChange={handleImage}
+									/>
+								</div>
+
+								<div className="hero-details">
+									<span className="member-badge">✦ LIKO MEMBER</span>
+									<h1>{profile.name}</h1>
+									<p className="username">@{profile.username}</p>
+									<p className="hero-college">
+										{profile.department} · {profile.year} · {profile.college}
+									</p>
+									<p className="member-id">ID: {profile.memberId}</p>
+								</div>
+
+								<button
+									className="primary-btn hero-edit"
+									onClick={() => setEditOpen(true)}
+								>
+									✎ Edit Profile
+								</button>
+							</div>
+						</section>
+
+						{/* Profile Layout */}
+						<div className="profile-grid">
+
+							<div className="profile-left">
+
+								{/* About */}
+								<section className="content-card">
+									<div className="section-heading">
+										<div>
+											<span className="section-icon green-icon">✦</span>
+											<h3>About Me</h3>
+										</div>
+										<button className="text-btn" onClick={() => setEditOpen(true)}>Edit</button>
+									</div>
+
+									<p className="bio-text">{profile.bio || "Tell everyone a little about yourself!"}</p>
+
+									<div className="interest-heading">
+										<strong>My Interests</strong>
+										<span>{profile.interests.length} interests</span>
+									</div>
+
+									<div className="interest-list">
+										{profile.interests.map(interest => (
+											<span className="interest-chip" key={interest}>
+												{interest}
+												<button onClick={() => removeInterest(interest)} aria-label={`Remove ${interest}`}>×</button>
+											</span>
+										))}
+									</div>
+
+									<div className="add-interest">
+										<input
+											value={newInterest}
+											onChange={e => setNewInterest(e.target.value)}
+											onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addInterest(newInterest))}
+											placeholder="Add a new interest..."
+										/>
+										<button onClick={() => addInterest(newInterest)}>+ Add</button>
+									</div>
+								</section>
+
+								{/* Personal Information */}
+								<section className="content-card">
+									<div className="section-heading">
+										<div>
+											<span className="section-icon blue-icon">♙</span>
+											<h3>Personal Information</h3>
+										</div>
+										<button className="text-btn" onClick={() => setEditOpen(true)}>Edit</button>
+									</div>
+
+									<div className="info-grid">
+										<Info label="Full Name" value={profile.name} />
+										<Info label="Email Address" value={profile.email} />
+										<Info label="Department" value={profile.department} />
+										<Info label="Year of Study" value={profile.year} />
+										<Info label="College" value={profile.college} />
+										<Info label="Date of Birth" value={profile.dob || "Not provided"} />
+										<Info label="Gender" value={profile.gender} />
+										<Info label="Location" value={profile.location || "Not provided"} />
+									</div>
+								</section>
+
+								{/* Social Links */}
+								<section className="content-card">
+									<div className="section-heading">
+										<div>
+											<span className="section-icon green-icon">↗</span>
+											<h3>Social Connections</h3>
+										</div>
+									</div>
+
+									<div className="social-list">
+										<Social name="GitHub" url={profile.github} icon="⌘" />
+										<Social name="Instagram" url={profile.instagram} icon="◎" />
+										<Social name="LinkedIn" url={profile.linkedin} icon="in" />
+									</div>
+								</section>
+
+							</div>
+
+							<div className="profile-right">
+
+								{/* Find People */}
+								<section className="discover-card">
+									<div className="discover-top">
+										<span>✦ YOUR COMMUNITY</span>
+										<span className="discover-icon">♧</span>
+									</div>
+									<h2>Find Your People.</h2>
+									<p>Connect with students who share your passions, interests and goals.</p>
+
+									<div className="common-interest">
+										<strong>{profile.interests.length}</strong>
+										<div>
+											<b>Your interests</b>
+											<small>Ways to connect with others</small>
+										</div>
+									</div>
+
+									<div className="discover-tags">
+										{profile.interests.slice(0, 5).map(item => (
+											<span key={item}>{item}</span>
+										))}
+									</div>
+
+									<button
+										className="discover-btn"
+										onClick={() => alert("Student discovery will be available soon!")}
+									>
+										Discover Students <span>→</span>
+									</button>
+								</section>
+
+								{/* Activity */}
+								<section className="content-card activity-card">
+									<div className="section-heading">
+										<div>
+											<span className="section-icon blue-icon">▥</span>
+											<h3>Activity Overview</h3>
+										</div>
+									</div>
+
+									<div className="stats-grid">
+										<Stat value={profile.friends} label="Total Friends" icon="♧" />
+										<Stat value={profile.communities} label="Communities" icon="◎" />
+										<Stat value={profile.events} label="Events Attended" icon="▦" />
+										<Stat value={profile.studyGroups} label="Study Groups" icon="⌘" />
+									</div>
+								</section>
+
+								{/* Member Card */}
+								<section className="member-card">
+									<span>LIKO COMMUNITY</span>
+									<h3>Better Together.</h3>
+									<p>Find your people. Share your interests. Build friendships.</p>
+									<div className="member-card-bottom">
+										<strong>LIKO.</strong>
+										<small>{profile.memberId}</small>
+									</div>
+								</section>
+
+							</div>
+						</div>
+
+					</>
+				) : (
+					<section className="content-card settings-card">
+						<h3>Account Preferences</h3>
+						<p>Manage your LIKO account and personal preferences.</p>
+
+						<Setting
+							title="Privacy Settings"
+							description="Allow other students to discover your profile."
+							checked={privacy}
+							onChange={setPrivacy}
+						/>
+
+						<Setting
+							title="Notifications"
+							description="Receive updates about friends, communities and events."
+							checked={notifications}
+							onChange={setNotifications}
+						/>
+
+						<div className="setting-row">
+							<div>
+								<strong>Change Password</strong>
+								<p>Update your account password.</p>
+							</div>
+							<button className="secondary-btn" onClick={() => setShowPassword(!showPassword)}>
+								{showPassword ? "Close" : "Change"}
+							</button>
+						</div>
+
+						{showPassword && (
+							<div className="password-box">
+								<input type="password" placeholder="Current password" />
+								<input type="password" placeholder="New password" />
+								<input type="password" placeholder="Confirm new password" />
+								<button className="primary-btn" onClick={() => alert("Password change is a UI demonstration.")}>Update Password</button>
+							</div>
+						)}
+
+						<div className="setting-row logout-row">
+							<div>
+								<strong>Logout</strong>
+								<p>Sign out from your LIKO account.</p>
+							</div>
+							<button className="logout-btn" onClick={logout}>Logout ↗</button>
+						</div>
+					</section>
+				)}
+			</main>
+
+			{/* Edit Profile Modal */}
+			{editOpen && (
+				<div className="modal-overlay" onClick={() => setEditOpen(false)}>
+					<form className="edit-modal" onClick={e => e.stopPropagation()} onSubmit={saveProfile}>
+						<div className="modal-header">
+							<div>
+								<span>PERSONALISE YOUR SPACE</span>
+								<h2>Edit Profile</h2>
+							</div>
+							<button type="button" className="close-btn" onClick={() => setEditOpen(false)}>×</button>
+						</div>
+
+						<div className="modal-avatar">
+							<Avatar />
+							<button type="button" onClick={() => fileRef.current.click()}>Change Photo</button>
+						</div>
+
+						<div className="form-grid">
+							<FormField label="Full Name">
+								<input required value={profile.name} onChange={e => updateField("name", e.target.value)} />
+							</FormField>
+
+							<FormField label="Username">
+								<input value={profile.username} onChange={e => updateField("username", e.target.value)} />
+							</FormField>
+
+							<FormField label="Email Address">
+								<input type="email" required value={profile.email} onChange={e => updateField("email", e.target.value)} />
+							</FormField>
+
+							<FormField label="Department">
+								<input required value={profile.department} onChange={e => updateField("department", e.target.value)} />
+							</FormField>
+
+							<FormField label="Academic Year">
+								<select value={profile.year} onChange={e => updateField("year", e.target.value)}>
+									{["1st Year", "2nd Year", "3rd Year", "4th Year"].map(y => <option key={y}>{y}</option>)}
+								</select>
+							</FormField>
+
+							<FormField label="College Name">
+								<input value={profile.college} onChange={e => updateField("college", e.target.value)} />
+							</FormField>
+
+							<FormField label="Date of Birth">
+								<input type="date" value={profile.dob} onChange={e => updateField("dob", e.target.value)} />
+							</FormField>
+
+							<FormField label="Gender">
+								<select value={profile.gender} onChange={e => updateField("gender", e.target.value)}>
+									{["Prefer not to say", "Male", "Female", "Other"].map(g => <option key={g}>{g}</option>)}
+								</select>
+							</FormField>
+
+							<FormField label="Location">
+								<input value={profile.location} onChange={e => updateField("location", e.target.value)} />
+							</FormField>
+						</div>
+
+						<FormField label="About Me">
+							<textarea rows="3" maxLength="250" value={profile.bio} onChange={e => updateField("bio", e.target.value)} />
+						</FormField>
+
+						<FormField label="GitHub URL">
+							<input type="url" value={profile.github} onChange={e => updateField("github", e.target.value)} />
+						</FormField>
+
+						<FormField label="Instagram URL">
+							<input type="url" value={profile.instagram} onChange={e => updateField("instagram", e.target.value)} />
+						</FormField>
+
+						<FormField label="LinkedIn URL">
+							<input type="url" value={profile.linkedin} onChange={e => updateField("linkedin", e.target.value)} />
+						</FormField>
+
+						<div className="modal-actions">
+							<button type="button" className="secondary-btn" onClick={() => setEditOpen(false)}>Cancel</button>
+							<button type="submit" className="primary-btn">Save Changes ✓</button>
+						</div>
+					</form>
+				</div>
+			)}
+
+		</div>
+	);
+}
+
+function Info({ label, value }) {
+	return (
+		<div className="info-item">
+			<small>{label}</small>
+			<strong>{value || "Not provided"}</strong>
+		</div>
+	);
+}
+
+function Stat({ value, label, icon }) {
+	return (
+		<div className="stat-card">
+			<span>{icon}</span>
+			<strong>{value}</strong>
+			<small>{label}</small>
+		</div>
+	);
+}
+
+function Social({ name, url, icon }) {
+	return (
+		<div className="social-item">
+			<span className="social-icon">{icon}</span>
+			<strong>{name}</strong>
+			{url ? (
+				<a href={url} target="_blank" rel="noopener noreferrer">Visit ↗</a>
+			) : (
+				<span className="not-connected">Not connected</span>
+			)}
+		</div>
+	);
+}
+
+function FormField({ label, children }) {
+	return (
+		<label className="form-field">
+			<span>{label}</span>
+			{children}
+		</label>
+	);
+}
+
+function Setting({ title, description, checked, onChange }) {
+	return (
+		<div className="setting-row">
+			<div>
+				<strong>{title}</strong>
+				<p>{description}</p>
+			</div>
+			<button
+				type="button"
+				role="switch"
+				aria-checked={checked}
+				className={`toggle ${checked ? "toggle-on" : ""}`}
+				onClick={() => onChange(!checked)}
+			>
+				<span />
+			</button>
+		</div>
+	);
+}
+
+export default Profile;

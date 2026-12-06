@@ -1,8 +1,12 @@
 import "./App.css";
 import Login from "./login";
+import Profile from "./Profile.jsx";
 
 function App() {
-  return <Login />;
-}
+	return (
+		// <div><Profile /></div>
+		<Login />
+	);
+};
 
 export default App;
