@@ -11,7 +11,7 @@
 .about-hero {
   text-align: center;
   padding: 90px 20px;
-  background: linear-gradient(135deg, #eaf2ff, #f5f8ff);
+  background: linear-gradient(135deg, #346cc7, #6bcf44);
 }
 
 .about-tag {
@@ -32,7 +32,7 @@
 }
 
 .about-hero p {
-  color: #64748b;
+  color: #010811;
   font-size: 17px;
   max-width: 600px;
   margin: auto;
@@ -59,15 +59,15 @@
 }
 
 .about-text p {
-  color: #64748b;
+  color: #374dc7;
   line-height: 1.9;
   font-size: 15px;
   margin-bottom: 15px;
 }
 
 .about-highlight {
-  background: #2563eb;
-  color: white;
+  background: #14a82d;
+  color: rgb(0, 0, 0);
   padding: 45px 35px;
   border-radius: 20px;
   min-height: 200px;
@@ -100,7 +100,7 @@
 
 .feature-card {
   padding: 35px 25px;
-  border: 1px solid #e5eaf3;
+  border: 1px solid #4a74c2;
   border-radius: 16px;
   transition: 0.3s;
   background: #ffffff;
@@ -121,7 +121,7 @@
 }
 
 .feature-card p {
-  color: #64748b;
+  color: #2561b6;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -145,7 +145,7 @@
 }
 
 .rules-heading p {
-  color: #64748b;
+  color: #006aff;
   line-height: 1.7;
 }
 
@@ -242,5 +242,9 @@
   .about-warning {
     margin: 25px 15px 50px;
     padding: 25px;
+  }
+
+  .highlight-text {
+    color: #000000;
   }
 }

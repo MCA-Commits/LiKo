@@ -55,7 +55,9 @@ const About = () => {
       {/* About Section */}
       <section className="about-content">
         <div className="about-text">
-          <h2>What is Friend Matching?</h2>
+          <h2>
+            What is <span className="highlight-text">Friend Matching?</span>
+          </h2>
           <p>
             Friend Matching is a student-focused social networking platform
             designed exclusively for Kongu College students. It helps students
