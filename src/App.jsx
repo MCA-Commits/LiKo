@@ -1,10 +1,8 @@
 import "./App.css";
-import About from "./components/About";
-
-<Route path="/about" element={<About />} />;
+import About from "./about";
 
 function App() {
-  return <></>;
+  return <About />;
 }
 
 export default App;
