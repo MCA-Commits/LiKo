@@ -25,10 +25,24 @@ const profileFromUser = (user) => ({
 	studyGroups: 0,
 });
 
+const collegeEvents = [
+	{ id: 1, title: "AI & Innovation Hackathon", category: "Technology", month: "JAN", day: "18", date: "January 18, 2027", time: "9:00 AM", venue: "Innovation Lab", icon: "⌘", color: "#5578df" },
+	{ id: 2, title: "Kaleido Cultural Fest", category: "Cultural", month: "JAN", day: "24", date: "January 24, 2027", time: "10:00 AM", venue: "Main Auditorium", icon: "✦", color: "#ae69cf" },
+	{ id: 3, title: "Intercollege Sports Meet", category: "Sports", month: "FEB", day: "02", date: "February 2, 2027", time: "8:30 AM", venue: "College Stadium", icon: "⚽", color: "#43a77a" },
+	{ id: 4, title: "Open Mic & Acoustic Evening", category: "Music", month: "FEB", day: "06", date: "February 6, 2027", time: "5:30 PM", venue: "Student Plaza", icon: "♫", color: "#e08b52" },
+	{ id: 5, title: "Alumni Career Mixer", category: "Career", month: "FEB", day: "12", date: "February 12, 2027", time: "2:00 PM", venue: "Seminar Hall A", icon: "↗", color: "#398fa6" },
+	{ id: 6, title: "Campus Photography Walk", category: "Community", month: "FEB", day: "17", date: "February 17, 2027", time: "4:00 PM", venue: "Meet at the Library", icon: "◎", color: "#cb6486" },
+	{ id: 7, title: "Build a Bot Workshop", category: "Workshop", month: "FEB", day: "24", date: "February 24, 2027", time: "10:00 AM", venue: "Robotics Lab", icon: "⚙", color: "#5578df" },
+	{ id: 8, title: "Student Startup Pitch Day", category: "Entrepreneurship", month: "MAR", day: "05", date: "March 5, 2027", time: "1:00 PM", venue: "Innovation Centre", icon: "↗", color: "#e08b52" },
+	{ id: 9, title: "Spring Music Night", category: "Music", month: "MAR", day: "12", date: "March 12, 2027", time: "6:00 PM", venue: "Open-Air Theatre", icon: "♫", color: "#ae69cf" },
+	{ id: 10, title: "Green Campus Volunteer Day", category: "Community", month: "MAR", day: "20", date: "March 20, 2027", time: "9:00 AM", venue: "North Campus Gate", icon: "♥", color: "#43a77a" },
+];
+
 function Profile({ user, onUserUpdated, onLogout }) {
 	const [profile, setProfile] = useState(() => profileFromUser(user));
 	const [editOpen, setEditOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState("profile");
+	const [interestedEvents, setInterestedEvents] = useState([]);
 	const [image, setImage] = useState(null);
 	const [newInterest, setNewInterest] = useState("");
 	const [message, setMessage] = useState("");
@@ -62,6 +76,12 @@ function Profile({ user, onUserUpdated, onLogout }) {
 			"interests",
 			profile.interests.filter(item => item !== interest)
 		);
+	};
+
+	const toggleEventInterest = (eventId) => {
+		setInterestedEvents((current) => current.includes(eventId)
+			? current.filter((id) => id !== eventId)
+			: [...current, eventId]);
 	};
 
 	const handleImage = (e) => {
@@ -164,8 +184,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 				</button>
 
 				<button
-					className="nav-item"
-					onClick={() => alert("Events coming soon!")}
+					className={activeTab === "events" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("events")}
 				>
 					<span>▦</span> Events
 				</button>
@@ -201,8 +221,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 				<header className="topbar">
 					<div>
-						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : "Settings"}</p>
-						<h2>{activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : "Account Settings"}</h2>
+						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Events" : "Settings"}</p>
+						<h2>{activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Campus Events" : "Account Settings"}</h2>
 					</div>
 
 					<div className="topbar-right">
@@ -404,6 +424,39 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						</div>
 
 					</>
+				) : activeTab === "events" ? (
+					<section className="events-page">
+						<div className="events-heading">
+							<div>
+								<span className="events-eyebrow">CAMPUS CALENDAR</span>
+								<h2>Find your next thing.</h2>
+								<p>Meet people, try something new, and make campus memories.</p>
+							</div>
+							<span className="events-count">{collegeEvents.length} events</span>
+						</div>
+						<div className="events-grid">
+							{collegeEvents.map((event) => {
+								const isInterested = interestedEvents.includes(event.id);
+								return (
+									<article className="event-card" key={event.id}>
+										<div className="event-card-top">
+											<span className="event-icon" style={{ "--event-color": event.color }}>{event.icon}</span>
+											<span className="event-category">{event.category}</span>
+											<time className="event-date">
+												<span>{event.month}</span><strong>{event.day}</strong>
+											</time>
+										</div>
+										<h3>{event.title}</h3>
+										<p className="event-detail"><span>◷</span>{event.date} · {event.time}</p>
+										<p className="event-detail"><span>⌖</span>{event.venue}</p>
+										<button className={isInterested ? "event-interest interested" : "event-interest"} onClick={() => toggleEventInterest(event.id)}>
+											{isInterested ? "Interested ✓" : "I'm interested"}
+										</button>
+									</article>
+								);
+							})}
+						</div>
+					</section>
 				) : activeTab === "settings" ? (
 					<section className="content-card settings-card">
 						<h3>Account Preferences</h3>
