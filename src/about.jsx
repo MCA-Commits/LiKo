@@ -145,8 +145,8 @@ const About = () => {
       {/* Footer */}
       <footer className="about-footer">
         <h3>Friend Matching 💙</h3>
-        <p>Connect. Communicate. Create Friendships.</p>
-        <span>Made for the Kongu College Community.</span>
+        <p>Connect. Find your twin. Create Friendships.</p>
+        <span>Made for the College Community.</span>
       </footer>
     </div>
   );
