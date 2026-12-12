@@ -39,6 +39,7 @@ function HomePage({ user, onLogout }) {
   const [selectedMedia, setSelectedMedia] = useState([]);
   const [postError, setPostError] = useState("");
   const [isSubmittingPost, setIsSubmittingPost] = useState(false);
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const mediaInputRef = useRef(null);
   const textInputRef = useRef(null);
@@ -98,6 +99,19 @@ function HomePage({ user, onLogout }) {
     setSelectedMedia((current) => current.filter((item) => item.previewUrl !== previewUrl));
   };
 
+  const closeComposer = () => {
+    if (isSubmittingPost) return;
+    selectedMedia.forEach(({ previewUrl }) => {
+      URL.revokeObjectURL(previewUrl);
+      previewUrls.current.delete(previewUrl);
+    });
+    setSelectedMedia([]);
+    setPostText("");
+    setPostError("");
+    setShowEmojiPicker(false);
+    setIsComposerOpen(false);
+  };
+
   const insertEmoji = (emoji) => {
     const input = textInputRef.current;
     const start = input?.selectionStart ?? postText.length;
@@ -135,6 +149,8 @@ function HomePage({ user, onLogout }) {
         previewUrls.current.delete(previewUrl);
       });
       setSelectedMedia([]);
+      setShowEmojiPicker(false);
+      setIsComposerOpen(false);
     } catch (error) {
       setPostError(error.message || "Could not publish your post.");
     } finally {
@@ -310,9 +326,32 @@ function HomePage({ user, onLogout }) {
                   <h2>Community Feed</h2>
                   <p>See what's happening around you.</p>
                 </div>
-                <button className="filter-button">Latest⌄</button>
+                <div className="feed-header-actions">
+                  <button type="button" className="filter-button">Latest⌄</button>
+                  <button type="button" className="open-composer-button" onClick={() => setIsComposerOpen(true)}>
+                    + Create post
+                  </button>
+                </div>
               </div>
 
+              {isComposerOpen && (
+                <div
+                  className="composer-backdrop"
+                  onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) closeComposer();
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") closeComposer();
+                  }}
+                >
+                  <section className="composer-dialog" role="dialog" aria-modal="true" aria-labelledby="create-post-title">
+                    <div className="composer-dialog-header">
+                      <div>
+                        <h3 id="create-post-title">Create a post</h3>
+                        <p>Share a moment with your community.</p>
+                      </div>
+                      <button type="button" className="composer-close-button" onClick={closeComposer} aria-label="Close post composer">×</button>
+                    </div>
               <form className="create-post" onSubmit={handleCreatePost}>
                 <div className="composer-input-row">
                   <div className="user-avatar">
@@ -320,6 +359,7 @@ function HomePage({ user, onLogout }) {
                   </div>
                   <textarea
                     ref={textInputRef}
+                    autoFocus
                     value={postText}
                     onChange={(event) => setPostText(event.target.value)}
                     maxLength={500}
@@ -409,6 +449,9 @@ function HomePage({ user, onLogout }) {
 
                 {postError && <p className="composer-error" role="alert">{postError}</p>}
               </form>
+                  </section>
+                </div>
+              )}
 
               {isLoadingPosts ? (
                 <p className="feed-message">Loading posts...</p>

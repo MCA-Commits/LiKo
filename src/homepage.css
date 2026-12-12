@@ -526,6 +526,87 @@ a {
   margin-bottom: 20px;
 }
 
+.feed-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.open-composer-button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: var(--blue);
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.open-composer-button:hover,
+.post-button:hover {
+  background: #2859a7;
+}
+
+.composer-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(22, 32, 48, 0.55);
+}
+
+.composer-dialog {
+  width: min(100%, 600px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+}
+
+.composer-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 0;
+}
+
+.composer-dialog-header h3 {
+  color: var(--dark);
+  font-size: 18px;
+}
+
+.composer-dialog-header p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.composer-close-button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f3f6;
+  color: var(--dark);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.composer-close-button:hover {
+  background: #e5e9ef;
+}
+
+.composer-dialog .create-post {
+  margin: 0;
+  border: 0;
+  padding: 18px 22px 22px;
+}
+
 .composer-input-row {
   display: flex;
   align-items: flex-start;
