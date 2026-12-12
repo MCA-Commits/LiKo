@@ -206,7 +206,8 @@ body {
   margin-bottom: 10px;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
   width: 100%;
   height: 52px;
   border: 1px solid #dce7e9;
@@ -219,7 +220,8 @@ body {
   transition: 0.3s ease;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
   border-color: #159b75;
   background: #ffffff;
   box-shadow: 0 0 0 3px rgba(21, 155, 117, 0.1);
@@ -280,6 +282,25 @@ body {
   margin-top: 8px;
   box-shadow: 0 8px 20px rgba(35, 127, 192, 0.18);
   transition: 0.3s ease;
+}
+
+.login-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.form-feedback {
+  margin: -5px 0 15px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.form-error {
+  color: #c33b3b;
+}
+
+.form-success {
+  color: #278452;
 }
 
 .login-button:hover {
@@ -349,10 +370,13 @@ body {
   color: #82939d;
 }
 
-.signup-text a {
+.signup-text button {
+  border: 0;
+  background: transparent;
   color: #159b75;
   font-weight: 700;
-  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .terms-text {
