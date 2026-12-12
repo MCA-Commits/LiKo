@@ -1,14 +1,18 @@
 import { useEffect, useState } from "react";
 import Login from "./login.jsx";
-import Profile from "./Profile.jsx";
+import HomePage from "./homepage.jsx";
 import { apiRequest, TOKEN_KEY } from "./api.js";
 
 function App() {
   const [user, setUser] = useState(null);
-  const [checkingSession, setCheckingSession] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+  const [checkingSession, setCheckingSession] = useState(() =>
+    Boolean(localStorage.getItem(TOKEN_KEY)),
+  );
 
   useEffect(() => {
-    if (!localStorage.getItem(TOKEN_KEY)) return;
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      return;
+    }
 
     apiRequest("/auth/me")
       .then(({ user: currentUser }) => setUser(currentUser))
@@ -26,10 +30,12 @@ function App() {
     setUser(null);
   };
 
-  if (checkingSession) return <main>Loading your profile…</main>;
+  if (checkingSession) {
+    return <main>Loading your profile…</main>;
+  }
 
   return user ? (
-    <Profile user={user} onUserUpdated={setUser} onLogout={handleLogout} />
+    <HomePage user={user} onLogout={handleLogout} />
   ) : (
     <Login onLogin={handleLogin} />
   );

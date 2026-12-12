@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./Profile.css";
 import About from "./about.jsx";
 import { apiRequest } from "./api.js";
@@ -19,6 +19,7 @@ const profileFromUser = (user) => ({
 	instagram: user.instagram || "",
 	linkedin: user.linkedin || "",
 	interests: user.interests || [],
+	discoverable: user.discoverable !== false,
 	friends: 0,
 	communities: 0,
 	events: 0,
@@ -75,10 +76,15 @@ function Profile({ user, onUserUpdated, onLogout }) {
 	const [interestedEvents, setInterestedEvents] = useState([]);
 	const [joinedCommunities, setJoinedCommunities] = useState(() => readJoinedCommunities(user._id || user.username));
 	const [expandedCommunity, setExpandedCommunity] = useState(null);
+	const [discoverPeople, setDiscoverPeople] = useState([]);
+	const [discoverLoading, setDiscoverLoading] = useState(false);
+	const [discoverError, setDiscoverError] = useState("");
+	const [discoverSearch, setDiscoverSearch] = useState("");
+	const [discoverFilter, setDiscoverFilter] = useState("all");
 	const [image, setImage] = useState(null);
 	const [newInterest, setNewInterest] = useState("");
 	const [message, setMessage] = useState("");
-	const [privacy, setPrivacy] = useState(true);
+	const [privacy, setPrivacy] = useState(user.discoverable !== false);
 	const [notifications, setNotifications] = useState(true);
 	const [showPassword, setShowPassword] = useState(false);
 	const [saving, setSaving] = useState(false);
@@ -86,8 +92,70 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 	const fileRef = useRef(null);
 
+	useEffect(() => {
+		if (activeTab !== "discover") return undefined;
+
+		let cancelled = false;
+		setDiscoverLoading(true);
+		setDiscoverError("");
+		apiRequest("/users/discover")
+			.then(({ people }) => {
+				if (!cancelled) setDiscoverPeople(people);
+			})
+			.catch((error) => {
+				if (!cancelled) setDiscoverError(error.message || "Could not load students.");
+			})
+			.finally(() => {
+				if (!cancelled) setDiscoverLoading(false);
+			});
+
+		return () => { cancelled = true; };
+	}, [activeTab]);
+
+	const filteredPeople = discoverPeople.filter((person) => {
+		const query = discoverSearch.trim().toLowerCase();
+		const matchesSearch = !query || [person.name, person.username, person.department, person.college, ...(person.interests || [])]
+			.some((value) => String(value || "").toLowerCase().includes(query));
+		const matchesFilter = discoverFilter === "all"
+			|| (discoverFilter === "interests" && person.sharedInterests.length > 0)
+			|| (discoverFilter === "department" && person.sameDepartment);
+		return matchesSearch && matchesFilter;
+	});
+
+	const handlePrivacyChange = async (enabled) => {
+		setPrivacy(enabled);
+		try {
+			const { user: updatedUser } = await apiRequest("/users/me", {
+				method: "PUT",
+				body: JSON.stringify({ discoverable: enabled }),
+			});
+			onUserUpdated(updatedUser);
+			setMessage(enabled ? "Your profile is discoverable." : "Your profile is hidden from discovery.");
+		} catch (error) {
+			setPrivacy(!enabled);
+			setMessage(error.message || "Could not update your privacy setting.");
+		}
+	};
+
 	const updateField = (field, value) => {
 		setProfile(prev => ({ ...prev, [field]: value }));
+	};
+
+	const saveInterests = async (interests) => {
+		const previousInterests = profile.interests;
+		updateField("interests", interests);
+		try {
+			const { user: updatedUser } = await apiRequest("/users/me", {
+				method: "PUT",
+				body: JSON.stringify({ interests }),
+			});
+			setProfile((current) => ({ ...current, interests: updatedUser.interests || interests }));
+			onUserUpdated(updatedUser);
+			setMessage("Interests saved. Your matches are up to date.");
+		} catch (error) {
+			setProfile((current) => ({ ...current, interests: previousInterests }));
+			setMessage(error.message || "Could not save your interests.");
+		}
 	};
 
 	const addInterest = (interest) => {
@@ -99,16 +167,12 @@ function Profile({ user, onUserUpdated, onLogout }) {
 			return;
 		}
 
-		updateField("interests", [...profile.interests, value]);
+		void saveInterests([...profile.interests, value]);
 		setNewInterest("");
-		setMessage("");
 	};
 
 	const removeInterest = (interest) => {
-		updateField(
-			"interests",
-			profile.interests.filter(item => item !== interest)
-		);
+		void saveInterests(profile.interests.filter(item => item !== interest));
 	};
 
 	const toggleEventInterest = (eventId) => {
@@ -214,8 +278,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 				</button>
 
 				<button
-					className="nav-item"
-					onClick={() => alert("Student discovery coming soon!")}
+					className={activeTab === "discover" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("discover")}
 				>
 					<span>♧</span> Discover People
 				</button>
@@ -265,7 +329,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 				<header className="topbar">
 					<div>
 						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Events" : activeTab === "communities" ? "Communities" : "Settings"}</p>
-						<h2>{activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Campus Events" : activeTab === "communities" ? "Campus Communities" : "Account Settings"}</h2>
+						<h2>{{ profile: "My Profile", discover: "Discover People", about: "About LIKO", events: "Campus Events", communities: "Campus Communities", settings: "Account Settings" }[activeTab]}</h2>
 					</div>
 
 					<div className="topbar-right">
@@ -428,7 +492,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 									<button
 										className="discover-btn"
-										onClick={() => alert("Student discovery will be available soon!")}
+						onClick={() => setActiveTab("discover")}
 									>
 										Discover Students <span>→</span>
 									</button>
@@ -466,6 +530,53 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						</div>
 
 					</>
+				) : activeTab === "discover" ? (
+					<section className="people-page">
+						<div className="people-heading">
+							<div>
+								<span className="people-eyebrow">YOUR CAMPUS COMMUNITY</span>
+								<h2>Find people who get you.</h2>
+								<p>People are ranked by shared interests, department, college, and year.</p>
+							</div>
+							<span className="people-count">{filteredPeople.length} students</span>
+						</div>
+
+						<div className="people-controls">
+							<input type="search" value={discoverSearch} onChange={(event) => setDiscoverSearch(event.target.value)} placeholder="Search names, departments, or interests" aria-label="Search students" />
+							<div className="people-filters" aria-label="Filter students">
+								{[["all", "Everyone"], ["interests", "Shared interests"], ["department", "My department"]].map(([value, label]) => (
+									<button key={value} className={discoverFilter === value ? "selected" : ""} onClick={() => setDiscoverFilter(value)}>{label}</button>
+								))}
+							</div>
+						</div>
+
+						{discoverLoading ? (
+							<div className="people-empty">Finding people for you…</div>
+						) : discoverError ? (
+							<div className="people-empty people-error">{discoverError}</div>
+						) : filteredPeople.length ? (
+							<div className="people-grid">
+								{filteredPeople.map((person) => (
+									<article className="person-card" key={person._id}>
+										<div className="person-card-top">
+											<span className="person-avatar">{person.name?.charAt(0).toUpperCase() || "?"}</span>
+											<span className="person-match">{person.sharedInterests.length ? `${person.sharedInterests.length} interests in common` : person.sameDepartment ? "Same department" : person.sameCollege ? "Same college" : person.sameYear ? "Same year" : "LIKO student"}</span>
+										</div>
+										<h3>{person.name}</h3>
+										<p className="person-username">@{person.username}</p>
+										<p className="person-details">{person.department} · {person.year}</p>
+										<p className="person-college">{person.college}</p>
+										{person.bio && <p className="person-bio">{person.bio}</p>}
+										{person.sharedInterests.length > 0 ? (
+											<div className="person-interests"><strong>In common</strong><div>{person.sharedInterests.map((interest) => <span key={interest}>{interest}</span>)}</div></div>
+										) : <p className="person-no-interests">You may share a campus, class, or year.</p>}
+									</article>
+								))}
+							</div>
+						) : (
+							<div className="people-empty">{discoverPeople.length ? "No students match those filters. Try another search." : "No discoverable students yet. Invite classmates to join LIKO!"}</div>
+						)}
+					</section>
 				) : activeTab === "communities" ? (
 					<section className="communities-page">
 						<div className="communities-heading">
@@ -569,7 +680,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							title="Privacy Settings"
 							description="Allow other students to discover your profile."
 							checked={privacy}
-							onChange={setPrivacy}
+							onChange={handlePrivacyChange}
 						/>
 
 						<Setting

@@ -122,12 +122,50 @@ app.get("/api/auth/me", authenticate, (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
 
+app.get("/api/users/discover", authenticate, async (req, res, next) => {
+  try {
+    const people = await User.find({
+      _id: { $ne: req.user._id },
+      discoverable: { $ne: false },
+    })
+      .select("name username department year college bio interests")
+      .limit(500)
+      .lean();
+
+    const normalize = (value) => String(value || "").trim().toLowerCase();
+    const myInterests = new Set((req.user.interests || []).map(normalize));
+    const matches = people.map((person) => {
+      const sharedInterests = (person.interests || []).filter((interest) => myInterests.has(normalize(interest)));
+      const sameCollege = normalize(person.college) === normalize(req.user.college);
+      const sameDepartment = normalize(person.department) === normalize(req.user.department);
+      const sameYear = normalize(person.year) === normalize(req.user.year);
+      const matchScore = sharedInterests.length * 3 + (sameCollege ? 2 : 0) + (sameDepartment ? 2 : 0) + (sameYear ? 1 : 0);
+      return {
+        ...person,
+        sharedInterests,
+        sameCollege,
+        sameDepartment,
+        sameYear,
+        matchScore,
+      };
+    });
+
+    matches.sort((a, b) => b.matchScore - a.matchScore || a.name.localeCompare(b.name));
+    return res.json({ people: matches });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 app.put("/api/users/me", authenticate, async (req, res, next) => {
   try {
     const editableFields = [
       "name", "username", "email", "department", "year", "college",
-      "bio", "dob", "gender", "location", "github", "instagram", "linkedin", "interests",
+      "bio", "dob", "gender", "location", "github", "instagram", "linkedin", "interests", "discoverable",
     ];
+    if (Object.hasOwn(req.body, "discoverable") && typeof req.body.discoverable !== "boolean") {
+      return res.status(400).json({ message: "Discoverability must be enabled or disabled." });
+    }
     for (const field of editableFields) {
       if (Object.hasOwn(req.body, field)) {
         req.user[field] = field === "email" || field === "username"
