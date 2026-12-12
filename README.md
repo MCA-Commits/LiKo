@@ -40,6 +40,8 @@ Open the URL Vite prints, usually `http://localhost:5173`. The Vite development 
 
 Check the API and database connection at `http://localhost:5000/api/health`. A connected response is `{"status":"ok","database":true}`.
 
+Posts support up to four images or videos (10 MB each) and 500 characters of text. Uploaded media is stored in the ignored `server/uploads` directory.
+
 ## Checks
 
 ```bash
