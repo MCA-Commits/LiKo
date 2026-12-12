@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import "./Profile.css";
 import About from "./about.jsx";
 import { apiRequest } from "./api.js";
+import likoLogo from "./assets/liko-logo.png";
 
 const profileFromUser = (user) => ({
 	name: user.name || "",
@@ -92,12 +93,16 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 	const fileRef = useRef(null);
 
+	const openDiscover = () => {
+		setDiscoverLoading(true);
+		setDiscoverError("");
+		setActiveTab("discover");
+	};
+
 	useEffect(() => {
 		if (activeTab !== "discover") return undefined;
 
 		let cancelled = false;
-		setDiscoverLoading(true);
-		setDiscoverError("");
 		apiRequest("/users/discover")
 			.then(({ people }) => {
 				if (!cancelled) setDiscoverPeople(people);
@@ -264,7 +269,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 			{/* Sidebar */}
 			<aside className="profile-sidebar">
 				<div className="brand">
-					<span className="brand-icon">L</span>
+					<img src={likoLogo} alt="" className="brand-logo" />
 					<span>LIKO<span className="brand-dot">.</span></span>
 				</div>
 
@@ -279,7 +284,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 				<button
 					className={activeTab === "discover" ? "nav-item active" : "nav-item"}
-					onClick={() => setActiveTab("discover")}
+					onClick={openDiscover}
 				>
 					<span>♧</span> Discover People
 				</button>
@@ -492,7 +497,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 									<button
 										className="discover-btn"
-						onClick={() => setActiveTab("discover")}
+						onClick={openDiscover}
 									>
 										Discover Students <span>→</span>
 									</button>
