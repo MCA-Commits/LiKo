@@ -33,6 +33,7 @@ const userSchema = new mongoose.Schema(
     instagram: { type: String, default: "" },
     linkedin: { type: String, default: "" },
     interests: { type: [String], default: [] },
+    discoverable: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
