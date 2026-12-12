@@ -1,18 +1,66 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import cors from "cors";
+import { randomUUID } from "node:crypto";
 import express from "express";
+import { mkdirSync } from "node:fs";
+import { unlink } from "node:fs/promises";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
+import multer from "multer";
+import path from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
+import Post from "./models/Post.js";
 import User from "./models/User.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
 const jwtSecret = process.env.JWT_SECRET;
+const uploadsDirectory = path.join(path.dirname(fileURLToPath(import.meta.url)), "uploads");
+const mediaExtensions = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/gif": ".gif",
+  "image/webp": ".webp",
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+};
+
+mkdirSync(uploadsDirectory, { recursive: true });
+
+const mediaUpload = multer({
+  storage: multer.diskStorage({
+    destination: uploadsDirectory,
+    filename: (_req, file, callback) => {
+      callback(null, `${randomUUID()}${mediaExtensions[file.mimetype]}`);
+    },
+  }),
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    files: 4,
+    fields: 1,
+    fieldSize: 3000,
+    parts: 5,
+  },
+  fileFilter: (_req, file, callback) => {
+    if (!Object.hasOwn(mediaExtensions, file.mimetype)) {
+      const error = new Error("Choose JPEG, PNG, GIF, or WebP images, or MP4, WebM, or MOV videos.");
+      error.status = 400;
+      return callback(error);
+    }
+    return callback(null, true);
+  },
+});
 
 app.use(cors());
 app.use(express.json({ limit: "20kb" }));
+app.use("/uploads", express.static(uploadsDirectory, {
+  dotfiles: "deny",
+  index: false,
+  setHeaders: (response) => response.setHeader("X-Content-Type-Options", "nosniff"),
+}));
 
 function publicUser(user) {
   const safeUser = user.toObject();
@@ -23,6 +71,33 @@ function publicUser(user) {
 
 function issueToken(user) {
   return jwt.sign({ sub: String(user._id) }, jwtSecret, { expiresIn: "7d" });
+}
+
+function handlePostMediaUpload(req, res, next) {
+  mediaUpload.array("media", 4)(req, res, (error) => {
+    if (!error) {
+      return next();
+    }
+    if (error instanceof multer.MulterError) {
+      const message = error.code === "LIMIT_FILE_SIZE"
+        ? "Each media file must be 10 MB or smaller."
+        : "A post can include up to four media files.";
+      return res.status(400).json({ message });
+    }
+    if (error.status === 400) {
+      return res.status(400).json({ message: error.message });
+    }
+    return next(error);
+  });
+}
+
+async function removeUploadedFiles(files) {
+  const results = await Promise.allSettled(files.map((file) => unlink(file.path)));
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error("Could not remove an unclaimed post upload:", result.reason);
+    }
+  }
 }
 
 async function authenticate(req, res, next) {
@@ -50,6 +125,47 @@ async function authenticate(req, res, next) {
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: mongoose.connection.readyState === 1 });
+});
+
+app.get("/api/posts", authenticate, async (_req, res, next) => {
+  try {
+    const posts = await Post.find()
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .populate("author", "name username department")
+      .lean();
+    return res.json({ posts });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.post("/api/posts", authenticate, handlePostMediaUpload, async (req, res, next) => {
+  const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
+  const files = req.files || [];
+  if (text.length > 500) {
+    await removeUploadedFiles(files);
+    return res.status(400).json({ message: "Posts can contain up to 500 characters." });
+  }
+  if (!text && files.length === 0) {
+    return res.status(400).json({ message: "Add some text or media before posting." });
+  }
+
+  try {
+    const post = await Post.create({
+      author: req.user._id,
+      text,
+      media: files.map((file) => ({
+        url: `/uploads/${file.filename}`,
+        mimeType: file.mimetype,
+      })),
+    });
+    await post.populate("author", "name username department");
+    return res.status(201).json({ post });
+  } catch (error) {
+    await removeUploadedFiles(files);
+    return next(error);
+  }
 });
 
 app.post("/api/auth/register", async (req, res, next) => {

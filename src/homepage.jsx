@@ -1,49 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Profile from "./Profile.jsx";
 import "./homepage.css";
+import { apiRequest } from "./api.js";
 import likoLogo from "./assets/liko-logo.png";
 
-const posts = [
-  {
-    id: 1,
-    name: "Arun Kumar",
-    username: "@arunkumar",
-    time: "15 minutes ago",
-    avatar: "AK",
-    color: "#346cc7",
-    content:
-      "College life becomes more beautiful when you have amazing friends. Let's create some unforgettable memories together! 💙",
-    likes: 124,
-    comments: 18,
-    tag: "College Life",
-  },
-  {
-    id: 2,
-    name: "Priya S",
-    username: "@priya_s",
-    time: "1 hour ago",
-    avatar: "PS",
-    color: "#6bcf44",
-    content:
-      "A new day, new opportunities and new memories. Wishing everyone a wonderful day! ✨",
-    likes: 89,
-    comments: 12,
-    tag: "Daily Updates",
-  },
-  {
-    id: 3,
-    name: "Karthik R",
-    username: "@karthik_r",
-    time: "3 hours ago",
-    avatar: "KR",
-    color: "#8756c9",
-    content:
-      "Looking forward to meeting new people and making great connections through LIKO! 🤝",
-    likes: 56,
-    comments: 9,
-    tag: "Community",
-  },
+const maxPostMediaFiles = 4;
+const maxPostMediaBytes = 10 * 1024 * 1024;
+const acceptedMediaTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
 ];
+const postEmojis = ["😀", "😂", "🥰", "🎉", "💙", "🙌", "🔥", "🎓", "📸"];
+
+function formatPostDate(dateValue) {
+  const date = new Date(dateValue);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
 
 const friends = [
   { name: "Vijay", initials: "V", color: "#346cc7" },
@@ -54,6 +33,18 @@ const friends = [
 ];
 
 function HomePage({ user, onUserUpdated, onLogout }) {
+  const [posts, setPosts] = useState([]);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(true);
+  const [postsError, setPostsError] = useState("");
+  const [postText, setPostText] = useState("");
+  const [selectedMedia, setSelectedMedia] = useState([]);
+  const [postError, setPostError] = useState("");
+  const [isSubmittingPost, setIsSubmittingPost] = useState(false);
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const mediaInputRef = useRef(null);
+  const textInputRef = useRef(null);
+  const previewUrls = useRef(new Set());
   const [activePage, setActivePage] = useState("home");
   const [darkTheme, setDarkTheme] = useState(() => {
     try {
@@ -64,6 +55,118 @@ function HomePage({ user, onUserUpdated, onLogout }) {
   });
   const profilePages = ["profile", "discover", "communities", "events", "about", "settings"];
 
+  useEffect(() => {
+    let cancelled = false;
+    const activePreviewUrls = previewUrls.current;
+    apiRequest("/posts")
+      .then(({ posts: latestPosts }) => {
+        if (!cancelled) setPosts(latestPosts);
+      })
+      .catch((error) => {
+        if (!cancelled) setPostsError(error.message || "Could not load posts.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingPosts(false);
+      });
+
+    return () => {
+      cancelled = true;
+      activePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+      activePreviewUrls.clear();
+    };
+  }, []);
+
+  const handleMediaChange = (event) => {
+    const files = Array.from(event.currentTarget.files || []);
+    event.currentTarget.value = "";
+    if (!files.length) return;
+
+    if (selectedMedia.length + files.length > maxPostMediaFiles) {
+      setPostError(`Choose up to ${maxPostMediaFiles} media files per post.`);
+      return;
+    }
+    if (files.some((file) => !acceptedMediaTypes.includes(file.type))) {
+      setPostError("Choose JPEG, PNG, GIF, or WebP images, or MP4, WebM, or MOV videos.");
+      return;
+    }
+    if (files.some((file) => file.size > maxPostMediaBytes)) {
+      setPostError("Each media file must be 10 MB or smaller.");
+      return;
+    }
+
+    const additions = files.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      previewUrls.current.add(previewUrl);
+      return { file, previewUrl };
+    });
+    setSelectedMedia((current) => [...current, ...additions]);
+    setPostError("");
+  };
+
+  const removeSelectedMedia = (previewUrl) => {
+    URL.revokeObjectURL(previewUrl);
+    previewUrls.current.delete(previewUrl);
+    setSelectedMedia((current) => current.filter((item) => item.previewUrl !== previewUrl));
+  };
+
+  const closeComposer = () => {
+    if (isSubmittingPost) return;
+    selectedMedia.forEach(({ previewUrl }) => {
+      URL.revokeObjectURL(previewUrl);
+      previewUrls.current.delete(previewUrl);
+    });
+    setSelectedMedia([]);
+    setPostText("");
+    setPostError("");
+    setShowEmojiPicker(false);
+    setIsComposerOpen(false);
+  };
+
+  const insertEmoji = (emoji) => {
+    const input = textInputRef.current;
+    const start = input?.selectionStart ?? postText.length;
+    const end = input?.selectionEnd ?? start;
+    setPostText(`${postText.slice(0, start)}${emoji}${postText.slice(end)}`);
+    requestAnimationFrame(() => {
+      input?.focus();
+      input?.setSelectionRange(start + emoji.length, start + emoji.length);
+    });
+  };
+
+  const handleCreatePost = async (event) => {
+    event.preventDefault();
+    const text = postText.trim();
+    if (!text && selectedMedia.length === 0) {
+      setPostError("Write something or add media before posting.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("text", text);
+    selectedMedia.forEach(({ file }) => formData.append("media", file));
+
+    setIsSubmittingPost(true);
+    setPostError("");
+    try {
+      const { post } = await apiRequest("/posts", {
+        method: "POST",
+        body: formData,
+      });
+      setPosts((current) => [post, ...current]);
+      setPostText("");
+      selectedMedia.forEach(({ previewUrl }) => {
+        URL.revokeObjectURL(previewUrl);
+        previewUrls.current.delete(previewUrl);
+      });
+      setSelectedMedia([]);
+      setShowEmojiPicker(false);
+      setIsComposerOpen(false);
+    } catch (error) {
+      setPostError(error.message || "Could not publish your post.");
+    } finally {
+      setIsSubmittingPost(false);
+    }
+  };
   return (
     <div className={darkTheme ? "liko-app app-dark" : "liko-app"}>
       {/* LEFT SIDEBAR */}
@@ -260,63 +363,175 @@ function HomePage({ user, onUserUpdated, onLogout }) {
                   <h2>Community Feed</h2>
                   <p>See what's happening around you.</p>
                 </div>
-                <button className="filter-button">Latest⌄</button>
-              </div>
-
-              {/* CREATE POST */}
-              <div className="create-post">
-                <div className="user-avatar">S</div>
-                <input
-                  type="text"
-                  placeholder="What's on your mind?"
-                  readOnly
-                />
-                <button className="post-button">+ Create Post</button>
-
-                <div className="post-options">
-                  <button>▧ Photo</button>
-                  <button>☺ Feeling</button>
-                  <button>♧ Activity</button>
+                <div className="feed-header-actions">
+                  <button type="button" className="filter-button">Latest⌄</button>
+                  <button type="button" className="open-composer-button" onClick={() => setIsComposerOpen(true)}>
+                    + Create post
+                  </button>
                 </div>
               </div>
 
-              {/* POSTS */}
-              {posts.map((post) => (
-                <article className="post-card" key={post.id}>
-                  <div className="post-header">
-                    <div
-                      className="post-avatar"
-                      style={{ background: post.color }}
+              {isComposerOpen && (
+                <div
+                  className="composer-backdrop"
+                  onMouseDown={(event) => {
+                    if (event.target === event.currentTarget) closeComposer();
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") closeComposer();
+                  }}
+                >
+                  <section className="composer-dialog" role="dialog" aria-modal="true" aria-labelledby="create-post-title">
+                    <div className="composer-dialog-header">
+                      <div>
+                        <h3 id="create-post-title">Create a post</h3>
+                        <p>Share a moment with your community.</p>
+                      </div>
+                      <button type="button" className="composer-close-button" onClick={closeComposer} aria-label="Close post composer">×</button>
+                    </div>
+              <form className="create-post" onSubmit={handleCreatePost}>
+                <div className="composer-input-row">
+                  <div className="user-avatar">
+                    {user.name?.charAt(0).toUpperCase() || "L"}
+                  </div>
+                  <textarea
+                    ref={textInputRef}
+                    autoFocus
+                    value={postText}
+                    onChange={(event) => setPostText(event.target.value)}
+                    maxLength={500}
+                    placeholder={`What's happening, ${user.name || "there"}?`}
+                    aria-label="Write a post"
+                    rows={3}
+                  />
+                </div>
+
+                {selectedMedia.length > 0 && (
+                  <div className={`selected-media media-count-${selectedMedia.length}`}>
+                    {selectedMedia.map(({ file, previewUrl }) => (
+                      <div className="media-preview" key={previewUrl}>
+                        {file.type.startsWith("video/") ? (
+                          <video src={previewUrl} controls preload="metadata" />
+                        ) : (
+                          <img src={previewUrl} alt={file.name} />
+                        )}
+                        <button
+                          type="button"
+                          className="remove-media-button"
+                          onClick={() => removeSelectedMedia(previewUrl)}
+                          aria-label={`Remove ${file.name}`}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <input
+                  ref={mediaInputRef}
+                  className="media-input"
+                  type="file"
+                  accept={acceptedMediaTypes.join(",")}
+                  multiple
+                  onChange={handleMediaChange}
+                  aria-label="Select images or videos"
+                  hidden
+                />
+
+                {showEmojiPicker && (
+                  <div className="emoji-picker" aria-label="Choose an emoji">
+                    {postEmojis.map((emoji) => (
+                      <button
+                        type="button"
+                        key={emoji}
+                        onClick={() => insertEmoji(emoji)}
+                        aria-label={`Insert ${emoji}`}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="composer-footer">
+                  <div className="post-options">
+                    <button
+                      type="button"
+                      onClick={() => mediaInputRef.current?.click()}
+                      disabled={isSubmittingPost}
                     >
-                      {post.avatar}
-                    </div>
-
-                    <div className="post-user">
-                      <strong>{post.name}</strong>
-                      <small>
-                        {post.username} · {post.time}
-                      </small>
-                    </div>
-
-                    <button className="more-button">•••</button>
+                      ▧ Add media
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowEmojiPicker((current) => !current)}
+                      aria-expanded={showEmojiPicker}
+                    >
+                      ☺ Emoji
+                    </button>
+                    <span>{selectedMedia.length}/{maxPostMediaFiles} files</span>
                   </div>
-
-                  <p className="post-content">{post.content}</p>
-
-                  <span className="post-tag">#{post.tag}</span>
-
-                  <div className="post-stats">
-                    <span>♡ {post.likes} Likes</span>
-                    <span>{post.comments} Comments</span>
+                  <div className="composer-submit">
+                    <span>{postText.length}/500</span>
+                    <button
+                      className="post-button"
+                      type="submit"
+                      disabled={isSubmittingPost}
+                    >
+                      {isSubmittingPost ? "Posting..." : "Create Post"}
+                    </button>
                   </div>
+                </div>
 
-                  <div className="post-actions">
-                    <button>♡ Like</button>
-                    <button>▢ Comment</button>
-                    <button>↗ Share</button>
-                  </div>
-                </article>
-              ))}
+                {postError && <p className="composer-error" role="alert">{postError}</p>}
+              </form>
+                  </section>
+                </div>
+              )}
+
+              {isLoadingPosts ? (
+                <p className="feed-message">Loading posts...</p>
+              ) : postsError ? (
+                <p className="feed-message feed-error" role="alert">{postsError}</p>
+              ) : posts.length === 0 ? (
+                <p className="feed-message">No posts yet. Share the first update!</p>
+              ) : (
+                posts.map((post) => {
+                  const authorName = post.author?.name || "LIKO Member";
+                  return (
+                    <article className="post-card" key={post._id}>
+                      <div className="post-header">
+                        <div className="post-avatar">
+                          {authorName.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="post-user">
+                          <strong>{authorName}</strong>
+                          <small>
+                            {post.author?.username ? `@${post.author.username} · ` : ""}
+                            {formatPostDate(post.createdAt)}
+                          </small>
+                        </div>
+                      </div>
+
+                      {post.text && <p className="post-content">{post.text}</p>}
+                      {post.media?.length > 0 && (
+                        <div className={`post-media media-count-${post.media.length}`}>
+                          {post.media.map((media) => (
+                            <div className="post-media-item" key={media.url}>
+                              {media.mimeType.startsWith("video/") ? (
+                                <video src={media.url} controls preload="metadata" />
+                              ) : (
+                                <img src={media.url} alt={`Media shared by ${authorName}`} loading="lazy" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })
+              )}
             </section>
 
             {/* RIGHT SIDEBAR */}

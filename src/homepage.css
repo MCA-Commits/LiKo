@@ -541,22 +541,164 @@ button.menu-item {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
   margin-bottom: 20px;
 }
 
-.create-post input {
+.feed-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.open-composer-button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: var(--blue);
+  color: white;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.open-composer-button:hover,
+.post-button:hover {
+  background: #2859a7;
+}
+
+.composer-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(22, 32, 48, 0.55);
+}
+
+.composer-dialog {
+  width: min(100%, 600px);
+  max-height: min(90vh, 760px);
+  overflow-y: auto;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+}
+
+.composer-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px 0;
+}
+
+.composer-dialog-header h3 {
+  color: var(--dark);
+  font-size: 18px;
+}
+
+.composer-dialog-header p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.composer-close-button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f3f6;
+  color: var(--dark);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.composer-close-button:hover {
+  background: #e5e9ef;
+}
+
+.composer-dialog .create-post {
+  margin: 0;
+  border: 0;
+  padding: 18px 22px 22px;
+}
+
+.composer-input-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.create-post textarea {
   flex: 1;
-  min-width: 120px;
+  min-width: 0;
+  min-height: 84px;
+  resize: vertical;
   padding: 12px;
   background: #f5f7fa;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 8px;
-  outline: none;
-  font-size: 11px;
+  color: var(--dark);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.create-post textarea:focus {
+  border-color: var(--blue);
+  outline: 2px solid rgba(52, 108, 199, 0.12);
+}
+
+.selected-media,
+.post-media {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.selected-media.media-count-1,
+.post-media.media-count-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.media-preview,
+.post-media-item {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #f1f3f6;
+}
+
+.media-preview {
+  aspect-ratio: 4 / 3;
+}
+
+.media-preview img,
+.media-preview video,
+.post-media-item img,
+.post-media-item video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.media-preview img,
+.media-preview video {
+  object-fit: cover;
+}
+
+.post-media-item {
+  min-height: 180px;
+}
+
+.post-media-item img,
+.post-media-item video {
+  max-height: 520px;
+  object-fit: contain;
 }
 
 .post-button {
@@ -567,21 +709,112 @@ button.menu-item {
   padding: 12px 15px;
   font-size: 10px;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.post-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.remove-media-button {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(20, 28, 40, 0.75);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 .post-options {
-  width: 100%;
-  border-top: 1px solid var(--border);
-  padding-top: 13px;
   display: flex;
-  gap: 25px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .post-options button {
   border: none;
   background: transparent;
+  border-radius: 6px;
+  padding: 7px 8px;
+  color: var(--blue);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.post-options button:hover,
+.emoji-picker button:hover {
+  background: #edf3ff;
+}
+
+.post-options button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.post-options > span,
+.composer-submit > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
+}
+
+.composer-submit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.emoji-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 0 0 54px;
+}
+
+.emoji-picker button {
+  border: none;
+  border-radius: 6px;
+  padding: 5px;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.composer-error,
+.feed-message {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.composer-error,
+.feed-error {
+  color: #b42318;
+}
+
+.feed-message {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  text-align: center;
 }
 
 /* POSTS */
@@ -628,54 +861,21 @@ button.menu-item {
   font-size: 10px;
 }
 
-.more-button {
-  background: transparent;
-  border: none;
-  font-weight: 700;
-  color: var(--muted);
-}
-
 .post-content {
-  font-size: 12px;
-  line-height: 1.9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.7;
   margin: 18px 0 12px;
   color: #526176;
 }
 
-.post-tag {
-  display: inline-block;
-  color: var(--blue);
-  background: #edf3ff;
-  padding: 6px 10px;
-  border-radius: 5px;
-  font-size: 10px;
+.post-media {
+  margin-bottom: 0;
 }
 
-.post-stats {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  padding: 16px 0;
-  font-size: 10px;
-  color: var(--muted);
-}
-
-.post-actions {
-  display: flex;
-  justify-content: space-around;
-  padding-top: 14px;
-}
-
-.post-actions button {
-  background: transparent;
-  border: none;
-  color: #657388;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.post-actions button:hover {
-  color: var(--blue);
+.post-media.media-count-3 .post-media-item:first-child {
+  grid-row: span 2;
 }
 
 /* RIGHT PANEL */
@@ -1081,11 +1281,15 @@ button.menu-item {
   }
 
   .create-post {
+    padding: 14px;
+  }
+
+  .composer-input-row {
     gap: 8px;
   }
 
-  .create-post input {
-    font-size: 10px;
+  .create-post textarea {
+    font-size: 12px;
   }
 
   .post-card {
@@ -1097,8 +1301,11 @@ button.menu-item {
     justify-content: space-between;
   }
 
-  .post-options button,
-  .post-actions button {
+  .post-options button {
     font-size: 9px;
+  }
+
+  .emoji-picker {
+    padding-left: 46px;
   }
 }
