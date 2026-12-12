@@ -1,8 +1,12 @@
-import React from "react";
-import HomePage from "./home page/home-page-component.jsx";
+import "./App.css";
+import Login from "./login";
+import Profile from "./Profile.jsx";
 
 function App() {
-  return <HomePage />;
+  return (
+    // <div><Profile /></div>
+    <Login />
+  );
 }
 
 export default App;
