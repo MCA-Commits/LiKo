@@ -1563,6 +1563,139 @@
 	}
 }
 
+.liko-profile.dark-theme {
+	--navy: #edf3fc;
+	--text: #d8e1ee;
+	--muted: #a6b3c5;
+	--bg: #111827;
+	--white: #1d2737;
+	--border: #344154;
+	--shadow: 0 5px 24px rgba(0, 0, 0, .22);
+	color-scheme: dark;
+}
+
+.liko-profile.dark-theme .profile-sidebar,
+.liko-profile.dark-theme .content-card,
+.liko-profile.dark-theme .community-card,
+.liko-profile.dark-theme .event-card,
+.liko-profile.dark-theme .edit-modal,
+.liko-profile.dark-theme .form-field input,
+.liko-profile.dark-theme .form-field textarea,
+.liko-profile.dark-theme .form-field select,
+.liko-profile.dark-theme .password-box input {
+	background: var(--white);
+	color: var(--text);
+	border-color: var(--border);
+}
+
+.liko-profile.dark-theme .profile-sidebar,
+.liko-profile.dark-theme .profile-main {
+	color: var(--text);
+}
+
+.liko-profile.dark-theme .nav-item {
+	color: #b1bed0;
+}
+
+.liko-profile.dark-theme .nav-item:hover,
+.liko-profile.dark-theme .nav-item.active {
+	background: #263a57;
+	color: #a8c9ff;
+}
+
+.liko-profile.dark-theme .breadcrumb,
+.liko-profile.dark-theme .bio-text,
+.liko-profile.dark-theme .event-detail,
+.liko-profile.dark-theme .community-description,
+.liko-profile.dark-theme .settings-card > p,
+.liko-profile.dark-theme .setting-row p {
+	color: var(--muted);
+}
+
+.liko-profile.dark-theme .stat-card,
+.liko-profile.dark-theme .close-btn,
+.liko-profile.dark-theme .community-category,
+.liko-profile.dark-theme .event-category,
+.liko-profile.dark-theme .community-members-toggle {
+	background: #263244;
+	color: #c5d0df;
+	border-color: var(--border);
+}
+
+.liko-profile.dark-theme .stat-card {
+	border-color: var(--border);
+}
+
+.liko-profile.dark-theme .interest-chip,
+.liko-profile.dark-theme .community-member-avatar {
+	background: #263a57;
+	color: #b7d0ff;
+}
+
+.liko-profile.dark-theme .setting-row,
+.liko-profile.dark-theme .community-members-list,
+.liko-profile.dark-theme .sidebar-user,
+.liko-profile.dark-theme .modal-actions {
+	border-color: var(--border);
+}
+
+.liko-profile.dark-theme .member-card {
+	background: #1b382f;
+	border-color: #2b5948;
+}
+
+.liko-profile.dark-theme .member-card p,
+.liko-profile.dark-theme .member-card-bottom small {
+	color: #b5c9c1;
+}
+
+.liko-profile.dark-theme .about-page {
+	background: #111827;
+	color: #e3eaf4;
+}
+
+.liko-profile.dark-theme .about-features,
+.liko-profile.dark-theme .feature-card,
+.liko-profile.dark-theme .rule-card {
+	background: #1d2737;
+	color: #e3eaf4;
+	border-color: #344154;
+}
+
+.liko-profile.dark-theme .about-text p,
+.liko-profile.dark-theme .feature-card p,
+.liko-profile.dark-theme .rules-heading p,
+.liko-profile.dark-theme .rule-card p {
+	color: #bdc9d9;
+}
+
+.liko-profile.dark-theme .about-highlight {
+	background: #1b382f;
+	color: #e3eaf4;
+}
+
+.liko-profile.dark-theme .about-warning {
+	background: #382b1d;
+	border-color: #665034;
+}
+
+.liko-profile.dark-theme .about-warning h2 {
+	color: #ffc28a;
+}
+
+.liko-profile.dark-theme .about-warning p {
+	color: #e4c8a9;
+}
+
+.liko-profile.dark-theme .about-tag {
+	background: #263a57;
+	color: #b7d0ff;
+}
+
+.liko-profile.dark-theme .about-hero p {
+	color: #f1f5fb;
+}
+
 /* ACCESSIBILITY */
 
 button:focus-visible,
