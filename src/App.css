@@ -98,7 +98,7 @@
   }
 
   @media (max-width: 1024px) {
-    flex-direction: column;
+    flex-dhttp://localhost:5173/irection: column;
     text-align: center;
   }
 }
