@@ -161,7 +161,9 @@ if (!process.env.MONGODB_URI || !jwtSecret || jwtSecret.length < 32) {
   throw new Error("Set MONGODB_URI and a JWT_SECRET of at least 32 characters in server/.env.");
 }
 
-mongoose.connect(process.env.MONGODB_URI)
+mongoose.connect(process.env.MONGODB_URI, {
+  dbName: process.env.MONGODB_DB || "liko",
+})
   .then(() => {
     app.listen(port, () => console.log(`LIKO API listening on http://localhost:${port}`));
   })

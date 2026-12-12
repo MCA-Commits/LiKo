@@ -1,37 +1,38 @@
-import Login from "./login.jsx";
-
-function App() {
-  return <Login />;
-}
 import { useEffect, useState } from "react";
-import "./App.css";
-import About from "./about";
-import Login from "./login";
+import Login from "./login.jsx";
 import Profile from "./Profile.jsx";
-import { TOKEN_KEY } from "./api.js";
+import { apiRequest, TOKEN_KEY } from "./api.js";
 
 function App() {
-	const [user, setUser] = useState(null);
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
 
-	const handleLogin = ({ token, user: loggedInUser }) => {
-		localStorage.setItem(TOKEN_KEY, token);
-		setUser(loggedInUser);
-	};
+  useEffect(() => {
+    if (!localStorage.getItem(TOKEN_KEY)) return;
 
-	const handleLogout = () => {
-		localStorage.removeItem(TOKEN_KEY);
-		setUser(null);
-	};
+    apiRequest("/auth/me")
+      .then(({ user: currentUser }) => setUser(currentUser))
+      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .finally(() => setCheckingSession(false));
+  }, []);
 
-	return user ? (
-		<Profile
-			user={user}
-			onUserUpdated={setUser}
-			onLogout={handleLogout}
-		/>
-	) : (
-		<Login onLogin={handleLogin} />
-	);
-};
+  const handleLogin = ({ token, user: loggedInUser }) => {
+    localStorage.setItem(TOKEN_KEY, token);
+    setUser(loggedInUser);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem(TOKEN_KEY);
+    setUser(null);
+  };
+
+  if (checkingSession) return <main>Loading your profile…</main>;
+
+  return user ? (
+    <Profile user={user} onUserUpdated={setUser} onLogout={handleLogout} />
+  ) : (
+    <Login onLogin={handleLogin} />
+  );
+}
 
 export default App;
