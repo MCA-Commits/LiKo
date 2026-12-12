@@ -1,30 +1,6 @@
 import { useState, useRef } from "react";
 import "./Profile.css";
-
-const initialProfile = {
-	name: "Pradeep Kumar",
-	username: "pradeep_k",
-	email: "pradeep@example.com",
-	department: "MCA",
-	year: "1st Year",
-	college: "Kongu Engineering College",
-	memberId: "LIKO-2026-074",
-	bio: "Exploring technology, Linux, open source and meeting people who share similar interests. Always curious to learn something new!",
-	dob: "",
-	gender: "Prefer not to say",
-	location: "Tamil Nadu, India",
-	github: "https://github.com/hellopradeep69",
-	instagram: "",
-	linkedin: "",
-	interests: ["Programming", "Linux", "Gaming", "Music", "Technology"],
-	friends: 28,
-	communities: 5,
-	events: 8,
-	studyGroups: 3,
-};
-
-function Profile() {
-	const [profile, setProfile] = useState(initialProfile);
+import About from "./about.jsx";
 import { apiRequest } from "./api.js";
 
 const profileFromUser = (user) => ({
@@ -193,6 +169,12 @@ function Profile({ user, onUserUpdated, onLogout }) {
 				>
 					<span>▦</span> Events
 				</button>
+				<button
+					className={activeTab === "about" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("about")}
+				>
+					<span>ⓘ</span> About LIKO
+				</button>
 
 				<div className="sidebar-bottom">
 					<p className="sidebar-label">ACCOUNT</p>
@@ -219,8 +201,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 				<header className="topbar">
 					<div>
-						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : "Settings"}</p>
-						<h2>{activeTab === "profile" ? "My Profile" : "Account Settings"}</h2>
+						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : "Settings"}</p>
+						<h2>{activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : "Account Settings"}</h2>
 					</div>
 
 					<div className="topbar-right">
@@ -422,7 +404,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						</div>
 
 					</>
-				) : (
+				) : activeTab === "settings" ? (
 					<section className="content-card settings-card">
 						<h3>Account Preferences</h3>
 						<p>Manage your LIKO account and personal preferences.</p>
@@ -468,6 +450,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							<button className="logout-btn" onClick={logout}>Logout ↗</button>
 						</div>
 					</section>
+				) : (
+					<About />
 				)}
 			</main>
 
