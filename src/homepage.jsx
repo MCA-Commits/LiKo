@@ -1,3 +1,5 @@
+import { useState } from "react";
+import Profile from "./Profile.jsx";
 import "./homepage.css";
 
 const posts = [
@@ -50,9 +52,19 @@ const friends = [
   { name: "Arun", initials: "A", color: "#399d72" },
 ];
 
-function HomePage() {
+function HomePage({ user, onUserUpdated, onLogout }) {
+  const [activePage, setActivePage] = useState("home");
+  const [darkTheme, setDarkTheme] = useState(() => {
+    try {
+      return localStorage.getItem(`liko-dark-theme-${user._id || user.username}`) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const profilePages = ["profile", "discover", "communities", "events", "about", "settings"];
+
   return (
-    <div className="liko-app">
+    <div className={darkTheme ? "liko-app app-dark" : "liko-app"}>
       {/* LEFT SIDEBAR */}
       <aside className="sidebar">
         <div className="brand">
@@ -68,36 +80,45 @@ function HomePage() {
         <div className="sidebar-heading">MENU</div>
 
         <nav className="sidebar-menu">
-          <a href="#home" className="menu-item active">
+          <button type="button" onClick={() => setActivePage("home")} className={activePage === "home" ? "menu-item active" : "menu-item"}>
             <span>⌂</span> Home
-          </a>
-          <a href="#feed" className="menu-item">
+          </button>
+          <button type="button" onClick={() => setActivePage("feed")} className={activePage === "feed" ? "menu-item active" : "menu-item"}>
             <span>▤</span> News Feed
-          </a>
-          <a href="#messages" className="menu-item">
+          </button>
+          <button type="button" onClick={() => setActivePage("discover")} className={activePage === "discover" ? "menu-item active" : "menu-item"}>
+            <span>⌕</span> Discover People
+          </button>
+          <button type="button" onClick={() => setActivePage("messages")} className={activePage === "messages" ? "menu-item active" : "menu-item"}>
             <span>✉</span> Messages
             <span className="menu-count">3</span>
-          </a>
-          <a href="#friends" className="menu-item">
+          </button>
+          <button type="button" onClick={() => setActivePage("friends")} className={activePage === "friends" ? "menu-item active" : "menu-item"}>
             <span>♧</span> Friends
-          </a>
-          <a href="#communities" className="menu-item">
+          </button>
+          <button type="button" onClick={() => setActivePage("communities")} className={activePage === "communities" ? "menu-item active" : "menu-item"}>
             <span>◎</span> Communities
-          </a>
-          <a href="#notifications" className="menu-item">
+          </button>
+          <button type="button" onClick={() => setActivePage("events")} className={activePage === "events" ? "menu-item active" : "menu-item"}>
+            <span>▦</span> Events
+          </button>
+          <button type="button" onClick={() => setActivePage("notifications")} className={activePage === "notifications" ? "menu-item active" : "menu-item"}>
             <span>♧</span> Notifications
-          </a>
+          </button>
         </nav>
 
         <div className="sidebar-heading">PERSONAL</div>
 
         <nav className="sidebar-menu">
-          <a href="#profile" className="menu-item">
+          <button type="button" onClick={() => setActivePage("profile")} className={activePage === "profile" ? "menu-item active" : "menu-item"}>
             <span>♙</span> My Profile
-          </a>
-          <a href="#settings" className="menu-item">
+          </button>
+          <button type="button" onClick={() => setActivePage("about")} className={activePage === "about" ? "menu-item active" : "menu-item"}>
+            <span>ⓘ</span> About LIKO
+          </button>
+          <button type="button" onClick={() => setActivePage("settings")} className={activePage === "settings" ? "menu-item active" : "menu-item"}>
             <span>⚙</span> Settings
-          </a>
+          </button>
         </nav>
 
         <div className="sidebar-bottom">
@@ -105,14 +126,14 @@ function HomePage() {
             <div className="promo-heart">♥</div>
             <h3>Stay Connected!</h3>
             <p>Make new friends and create beautiful memories.</p>
-            <a href="#friends">Explore Friends →</a>
+            <button type="button" onClick={() => setActivePage("friends")}>Explore Friends →</button>
           </div>
 
           <div className="sidebar-user">
             <div className="user-avatar">S</div>
             <div className="user-details">
-              <strong>Your Name</strong>
-              <small>LIKO Member</small>
+              <strong>{user.name}</strong>
+              <small>{user.department} Student</small>
             </div>
             <span>•••</span>
           </div>
@@ -136,17 +157,38 @@ function HomePage() {
           </div>
 
           <div className="topbar-actions">
-            <button className="top-icon" aria-label="Notifications">
+            <button className="top-icon" aria-label="Notifications" onClick={() => setActivePage("notifications")}>
               ♧
             </button>
-            <button className="top-icon" aria-label="Messages">
+            <button className="top-icon" aria-label="Messages" onClick={() => setActivePage("messages")}>
               ✉
             </button>
-            <div className="top-avatar">S</div>
+            <button className="top-avatar" aria-label="Open profile" onClick={() => setActivePage("profile")}>
+              {user.name?.charAt(0).toUpperCase() || "L"}
+            </button>
           </div>
         </header>
 
         <div className="dashboard-content">
+          {profilePages.includes(activePage) ? (
+            <Profile
+              key={activePage}
+              user={user}
+              onUserUpdated={onUserUpdated}
+              onLogout={onLogout}
+              onThemeChange={setDarkTheme}
+              embedded
+              initialTab={activePage}
+            />
+          ) : activePage === "messages" || activePage === "notifications" ? (
+            <section className="empty-feature-page">
+              <span>{activePage === "messages" ? "✉" : "♧"}</span>
+              <h1>{activePage === "messages" ? "Messages" : "Notifications"}</h1>
+              <p>{activePage === "messages" ? "Your campus conversations will appear here." : "You’re all caught up. New campus updates will appear here."}</p>
+              <button type="button" onClick={() => setActivePage("home")}>Back to Home</button>
+            </section>
+          ) : (
+            <>
           {/* WELCOME BANNER */}
           <section className="welcome-banner">
             <div className="welcome-content">
@@ -156,9 +198,9 @@ function HomePage() {
                 Connect with friends, share your moments and create
                 unforgettable memories.
               </p>
-              <a href="#feed" className="welcome-button">
+              <button type="button" onClick={() => setActivePage("feed")} className="welcome-button">
                 Explore Community →
-              </a>
+              </button>
             </div>
 
             <div className="welcome-art">
@@ -304,7 +346,7 @@ function HomePage() {
               <div className="panel-card" id="communities">
                 <div className="panel-heading">
                   <h3>Popular Communities</h3>
-                  <a href="#communities">Explore</a>
+                  <button type="button" onClick={() => setActivePage("communities")}>Explore</button>
                 </div>
 
                 <div className="community-item">
@@ -334,13 +376,15 @@ function HomePage() {
 
               {/* FOOTER */}
               <div className="right-footer">
-                <a href="#about">About LIKO</a>
+                <button type="button" onClick={() => setActivePage("about")}>About LIKO</button>
                 <a href="#privacy">Privacy</a>
                 <a href="#terms">Terms</a>
                 <p>© 2026 LIKO Community</p>
               </div>
             </aside>
           </div>
+            </>
+          )}
         </div>
       </main>
     </div>
