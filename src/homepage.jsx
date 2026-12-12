@@ -1,5 +1,4 @@
-import React from "react";
-import "./home-page.css";
+import "./homepage.css";
 
 const posts = [
   {

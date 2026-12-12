@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import "./Profile.css";
 
 const initialProfile = {
@@ -22,13 +22,6 @@ const initialProfile = {
 	events: 8,
 	studyGroups: 3,
 };
-
-const suggestedInterests = [
-	"Programming", "Linux", "Gaming", "Music",
-	"Photography", "Sports", "Anime", "Reading",
-	"Travelling", "Technology", "Design", "Movies",
-	"Open Source", "AI & ML", "Web Development",
-];
 
 function Profile() {
 	const [profile, setProfile] = useState(initialProfile);
@@ -111,7 +104,7 @@ function Profile() {
 		}
 	};
 
-	const Avatar = ({ large = false }) => (
+	const renderAvatar = (large = false) => (
 		<div className={`avatar ${large ? "avatar-large" : ""}`}>
 			{image ? (
 				<img src={image} alt="Profile" />
@@ -171,7 +164,7 @@ function Profile() {
 					</button>
 
 					<div className="sidebar-user">
-						<Avatar />
+						{renderAvatar()}
 						<div>
 							<strong>{profile.name}</strong>
 							<small>{profile.department} Student</small>
@@ -204,7 +197,7 @@ function Profile() {
 							<div className="hero-decoration" />
 							<div className="hero-content">
 								<div className="hero-avatar-wrapper">
-									<Avatar large />
+										{renderAvatar(true)}
 									<button
 										className="avatar-edit"
 										onClick={() => fileRef.current.click()}
@@ -449,7 +442,7 @@ function Profile() {
 						</div>
 
 						<div className="modal-avatar">
-							<Avatar />
+							{renderAvatar()}
 							<button type="button" onClick={() => fileRef.current.click()}>Change Photo</button>
 						</div>
 
