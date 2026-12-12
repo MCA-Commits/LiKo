@@ -16,7 +16,13 @@ function App() {
 
     apiRequest("/auth/me")
       .then(({ user: currentUser }) => setUser(currentUser))
-      .catch(() => localStorage.removeItem(TOKEN_KEY))
+      .catch((error) => {
+        if (error.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+        } else {
+          console.error("Unable to restore session:", error);
+        }
+      })
       .finally(() => setCheckingSession(false));
   }, []);
 

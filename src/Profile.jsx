@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import "./Profile.css";
 import About from "./about.jsx";
 import { apiRequest } from "./api.js";
+import likoLogo from "./assets/liko-logo.png";
 
 const profileFromUser = (user) => ({
 	name: user.name || "",
@@ -91,6 +92,12 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 	const [darkTheme, setDarkTheme] = useState(() => readDarkTheme(user._id || user.username));
 
 	const fileRef = useRef(null);
+
+	const openDiscover = () => {
+		setDiscoverLoading(true);
+		setDiscoverError("");
+		setActiveTab("discover");
+	};
 
 	useEffect(() => {
 		if (activeTab !== "discover") return undefined;
@@ -264,7 +271,7 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 			{/* Sidebar */}
 			<aside className="profile-sidebar">
 				<div className="brand">
-					<span className="brand-icon">L</span>
+					<img src={likoLogo} alt="" className="brand-logo" />
 					<span>LIKO<span className="brand-dot">.</span></span>
 				</div>
 
@@ -501,7 +508,7 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 
 									<button
 										className="discover-btn"
-						onClick={() => setActiveTab("discover")}
+						onClick={openDiscover}
 									>
 										Discover Students <span>→</span>
 									</button>

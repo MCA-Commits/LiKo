@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Profile from "./Profile.jsx";
 import "./homepage.css";
+import likoLogo from "./assets/liko-logo.png";
 
 const posts = [
   {
@@ -68,7 +69,7 @@ function HomePage({ user, onUserUpdated, onLogout }) {
       {/* LEFT SIDEBAR */}
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">L</div>
+          <img src={likoLogo} alt="" className="brand-logo" />
           <div>
             <h2>
               LIKO<span>.</span>
@@ -130,12 +131,22 @@ function HomePage({ user, onUserUpdated, onLogout }) {
           </div>
 
           <div className="sidebar-user">
-            <div className="user-avatar">S</div>
+            <div className="user-avatar">
+              {user.name?.charAt(0).toUpperCase() || "L"}
+            </div>
             <div className="user-details">
               <strong>{user.name}</strong>
               <small>{user.department} Student</small>
             </div>
-            <span>•••</span>
+            <button
+              type="button"
+              className="logout-button"
+              onClick={onLogout}
+              aria-label="Log out"
+              title="Log out"
+            >
+              ↗
+            </button>
           </div>
         </div>
       </aside>
