@@ -15,7 +15,6 @@ dist-ssr
 .env.*
 !.env.example
 server/.env
-docker-compose.override.yml
 
 # Editor directories and files
 .vscode/*
