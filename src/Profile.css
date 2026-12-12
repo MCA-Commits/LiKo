@@ -1563,230 +1563,137 @@
 	}
 }
 
-/* DISCOVER PEOPLE */
-
-.people-page {
-	max-width: 1220px;
-	margin: 0 auto;
+.liko-profile.dark-theme {
+	--navy: #edf3fc;
+	--text: #d8e1ee;
+	--muted: #a6b3c5;
+	--bg: #111827;
+	--white: #1d2737;
+	--border: #344154;
+	--shadow: 0 5px 24px rgba(0, 0, 0, .22);
+	color-scheme: dark;
 }
 
-.people-heading {
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-end;
-	gap: 20px;
-	margin: 5px 0 24px;
-}
-
-.people-eyebrow {
-	color: var(--blue);
-	font-size: 11px;
-	font-weight: 800;
-	letter-spacing: 1.4px;
-}
-
-.people-heading h2 {
-	margin: 7px 0;
-	color: var(--navy);
-	font-family: 'Manrope', sans-serif;
-	font-size: 27px;
-}
-
-.people-heading p {
-	margin: 0;
-	color: var(--muted);
-	font-size: 14px;
-}
-
-.people-count {
-	padding: 8px 12px;
-	border-radius: 20px;
-	background: #edf4ff;
-	color: var(--blue);
-	font-size: 12px;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-.people-controls {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 14px;
-	margin-bottom: 20px;
-	padding: 13px;
-	border: 1px solid var(--border);
-	border-radius: 13px;
-	background: white;
-}
-
-.people-controls input {
-	flex: 1;
-	min-width: 180px;
-	padding: 11px 13px;
-	border: 1px solid var(--border);
-	border-radius: 9px;
-	font: inherit;
-	font-size: 13px;
-}
-
-.people-filters {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 7px;
-}
-
-.people-filters button {
-	padding: 9px 12px;
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	background: white;
-	color: var(--text);
-	font: inherit;
-	font-size: 12px;
-	font-weight: 700;
-	cursor: pointer;
-}
-
-.people-filters button.selected {
-	border-color: #dbe8ff;
-	background: #edf4ff;
-	color: var(--blue);
-}
-
-.people-grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px;
-}
-
-.person-card {
-	min-width: 0;
-	padding: 20px;
-	border: 1px solid var(--border);
-	border-radius: 15px;
+.liko-profile.dark-theme .profile-sidebar,
+.liko-profile.dark-theme .content-card,
+.liko-profile.dark-theme .community-card,
+.liko-profile.dark-theme .event-card,
+.liko-profile.dark-theme .edit-modal,
+.liko-profile.dark-theme .form-field input,
+.liko-profile.dark-theme .form-field textarea,
+.liko-profile.dark-theme .form-field select,
+.liko-profile.dark-theme .password-box input {
 	background: var(--white);
-	box-shadow: var(--shadow);
+	color: var(--text);
+	border-color: var(--border);
 }
 
-.person-card-top {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 10px;
-}
-
-.person-avatar {
-	display: grid;
-	width: 48px;
-	height: 48px;
-	place-items: center;
-	border-radius: 15px;
-	background: linear-gradient(135deg, #e8f8e2, #e7efff);
-	color: var(--blue);
-	font-family: 'Manrope', sans-serif;
-	font-size: 20px;
-	font-weight: 800;
-}
-
-.person-match {
-	padding: 7px 9px;
-	border-radius: 20px;
-	background: #f0f8ed;
-	color: #468f37;
-	font-size: 10px;
-	font-weight: 800;
-}
-
-.person-card h3 {
-	margin: 15px 0 2px;
-	color: var(--navy);
-	font-family: 'Manrope', sans-serif;
-	font-size: 17px;
-}
-
-.person-username,
-.person-college,
-.person-details,
-.person-bio,
-.person-no-interests {
-	margin: 4px 0;
-	color: var(--muted);
-	font-size: 12px;
-	line-height: 1.6;
-	overflow-wrap: anywhere;
-}
-
-.person-username {
-	color: var(--blue);
-}
-
-.person-bio {
-	margin-top: 12px;
+.liko-profile.dark-theme .profile-sidebar,
+.liko-profile.dark-theme .profile-main {
 	color: var(--text);
 }
 
-.person-interests {
-	margin-top: 14px;
-	padding-top: 13px;
-	border-top: 1px solid var(--border);
+.liko-profile.dark-theme .nav-item {
+	color: #b1bed0;
 }
 
-.person-interests strong {
-	display: block;
-	margin-bottom: 8px;
-	color: var(--navy);
-	font-size: 11px;
+.liko-profile.dark-theme .nav-item:hover,
+.liko-profile.dark-theme .nav-item.active {
+	background: #263a57;
+	color: #a8c9ff;
 }
 
-.person-interests div {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-.person-interests span {
-	padding: 5px 8px;
-	border-radius: 6px;
-	background: #f0f8ed;
-	color: #468f37;
-	font-size: 11px;
-	font-weight: 600;
-}
-
-.people-empty {
-	padding: 38px 20px;
-	border: 1px dashed #d6e0eb;
-	border-radius: 14px;
-	background: white;
+.liko-profile.dark-theme .breadcrumb,
+.liko-profile.dark-theme .bio-text,
+.liko-profile.dark-theme .event-detail,
+.liko-profile.dark-theme .community-description,
+.liko-profile.dark-theme .settings-card > p,
+.liko-profile.dark-theme .setting-row p {
 	color: var(--muted);
-	text-align: center;
 }
 
-.people-error {
-	color: #b33e4a;
+.liko-profile.dark-theme .stat-card,
+.liko-profile.dark-theme .close-btn,
+.liko-profile.dark-theme .community-category,
+.liko-profile.dark-theme .event-category,
+.liko-profile.dark-theme .community-members-toggle {
+	background: #263244;
+	color: #c5d0df;
+	border-color: var(--border);
 }
 
-@media (max-width: 1150px) {
-	.people-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
+.liko-profile.dark-theme .stat-card {
+	border-color: var(--border);
 }
 
-@media (max-width: 700px) {
-	.people-heading,
-	.people-controls {
-		align-items: stretch;
-		flex-direction: column;
-	}
+.liko-profile.dark-theme .interest-chip,
+.liko-profile.dark-theme .community-member-avatar {
+	background: #263a57;
+	color: #b7d0ff;
+}
 
-	.people-heading h2 {
-		font-size: 23px;
-	}
+.liko-profile.dark-theme .setting-row,
+.liko-profile.dark-theme .community-members-list,
+.liko-profile.dark-theme .sidebar-user,
+.liko-profile.dark-theme .modal-actions {
+	border-color: var(--border);
+}
 
-	.people-grid {
-		grid-template-columns: 1fr;
-	}
+.liko-profile.dark-theme .member-card {
+	background: #1b382f;
+	border-color: #2b5948;
+}
+
+.liko-profile.dark-theme .member-card p,
+.liko-profile.dark-theme .member-card-bottom small {
+	color: #b5c9c1;
+}
+
+.liko-profile.dark-theme .about-page {
+	background: #111827;
+	color: #e3eaf4;
+}
+
+.liko-profile.dark-theme .about-features,
+.liko-profile.dark-theme .feature-card,
+.liko-profile.dark-theme .rule-card {
+	background: #1d2737;
+	color: #e3eaf4;
+	border-color: #344154;
+}
+
+.liko-profile.dark-theme .about-text p,
+.liko-profile.dark-theme .feature-card p,
+.liko-profile.dark-theme .rules-heading p,
+.liko-profile.dark-theme .rule-card p {
+	color: #bdc9d9;
+}
+
+.liko-profile.dark-theme .about-highlight {
+	background: #1b382f;
+	color: #e3eaf4;
+}
+
+.liko-profile.dark-theme .about-warning {
+	background: #382b1d;
+	border-color: #665034;
+}
+
+.liko-profile.dark-theme .about-warning h2 {
+	color: #ffc28a;
+}
+
+.liko-profile.dark-theme .about-warning p {
+	color: #e4c8a9;
+}
+
+.liko-profile.dark-theme .about-tag {
+	background: #263a57;
+	color: #b7d0ff;
+}
+
+.liko-profile.dark-theme .about-hero p {
+	color: #f1f5fb;
 }
 
 /* ACCESSIBILITY */

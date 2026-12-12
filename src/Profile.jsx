@@ -61,6 +61,14 @@ function readJoinedCommunities(userId) {
 	}
 }
 
+function readDarkTheme(userId) {
+	try {
+		return localStorage.getItem(`liko-dark-theme-${userId}`) === "true";
+	} catch {
+		return false;
+	}
+}
+
 function Profile({ user, onUserUpdated, onLogout }) {
 	const [profile, setProfile] = useState(() => profileFromUser(user));
 	const [editOpen, setEditOpen] = useState(false);
@@ -80,6 +88,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 	const [notifications, setNotifications] = useState(true);
 	const [showPassword, setShowPassword] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [darkTheme, setDarkTheme] = useState(() => readDarkTheme(user._id || user.username));
 
 	const fileRef = useRef(null);
 
@@ -184,6 +193,15 @@ function Profile({ user, onUserUpdated, onLogout }) {
 		}
 	};
 
+	const updateDarkTheme = (enabled) => {
+		setDarkTheme(enabled);
+		try {
+			localStorage.setItem(`liko-dark-theme-${user._id || user.username}`, String(enabled));
+		} catch {
+			setMessage("Your theme preference could not be saved in this browser.");
+		}
+	};
+
 	const handleImage = (e) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
@@ -241,7 +259,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 	};
 
 	return (
-		<div className="liko-profile">
+		<div className={darkTheme ? "liko-profile dark-theme" : "liko-profile"}>
 
 			{/* Sidebar */}
 			<aside className="profile-sidebar">
@@ -670,6 +688,13 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							description="Receive updates about friends, communities and events."
 							checked={notifications}
 							onChange={setNotifications}
+						/>
+
+						<Setting
+							title="Dark Theme"
+							description="Use darker colors throughout LIKO to reduce screen brightness."
+							checked={darkTheme}
+							onChange={updateDarkTheme}
 						/>
 
 						<div className="setting-row">
