@@ -50,14 +50,11 @@
 	letter-spacing: -1px;
 }
 
-.brand-icon {
-	display: grid;
-	place-items: center;
-	height: 42px;
-	width: 42px;
-	border-radius: 12px;
-	background: linear-gradient(135deg, var(--green), var(--blue));
-	color: white;
+.brand-logo {
+	height: 56px;
+	width: 56px;
+	object-fit: contain;
+	flex-shrink: 0;
 }
 
 .brand-dot {

@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import "./Profile.css";
 import { apiRequest } from "./api.js";
+import likoLogo from "./assets/liko-logo.png";
 
 const profileFromUser = (user) => ({
 	name: user.name || "",
@@ -125,7 +126,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 			{/* Sidebar */}
 			<aside className="profile-sidebar">
 				<div className="brand">
-					<span className="brand-icon">L</span>
+					<img src={likoLogo} alt="" className="brand-logo" />
 					<span>LIKO<span className="brand-dot">.</span></span>
 				</div>
 
