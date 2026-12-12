@@ -1,4 +1,5 @@
-import "./home-page.css";
+import "./homepage.css";
+import likoLogo from "./assets/liko-logo.png";
 
 const posts = [
   {
@@ -50,13 +51,13 @@ const friends = [
   { name: "Arun", initials: "A", color: "#399d72" },
 ];
 
-function HomePage() {
+function HomePage({ user, onLogout }) {
   return (
     <div className="liko-app">
       {/* LEFT SIDEBAR */}
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">L</div>
+          <img src={likoLogo} alt="" className="brand-logo" />
           <div>
             <h2>
               LIKO<span>.</span>
@@ -109,12 +110,22 @@ function HomePage() {
           </div>
 
           <div className="sidebar-user">
-            <div className="user-avatar">S</div>
-            <div className="user-details">
-              <strong>Your Name</strong>
-              <small>LIKO Member</small>
+            <div className="user-avatar">
+              {user.name?.charAt(0).toUpperCase() || "L"}
             </div>
-            <span>•••</span>
+            <div className="user-details">
+              <strong>{user.name || user.username}</strong>
+              <small>{user.department || "LIKO Member"}</small>
+            </div>
+            <button
+              type="button"
+              className="logout-button"
+              onClick={onLogout}
+              aria-label="Log out"
+              title="Log out"
+            >
+              ↗
+            </button>
           </div>
         </div>
       </aside>
@@ -142,7 +153,9 @@ function HomePage() {
             <button className="top-icon" aria-label="Messages">
               ✉
             </button>
-            <div className="top-avatar">S</div>
+            <div className="top-avatar">
+              {user.name?.charAt(0).toUpperCase() || "L"}
+            </div>
           </div>
         </header>
 

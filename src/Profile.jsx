@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./Profile.css";
+import About from "./about.jsx";
 import { apiRequest } from "./api.js";
 import likoLogo from "./assets/liko-logo.png";
 
@@ -19,28 +20,147 @@ const profileFromUser = (user) => ({
 	instagram: user.instagram || "",
 	linkedin: user.linkedin || "",
 	interests: user.interests || [],
+	discoverable: user.discoverable !== false,
 	friends: 0,
 	communities: 0,
 	events: 0,
 	studyGroups: 0,
 });
 
+const collegeEvents = [
+	{ id: 1, title: "AI & Innovation Hackathon", category: "Technology", month: "JAN", day: "18", date: "January 18, 2027", time: "9:00 AM", venue: "Innovation Lab", icon: "⌘", color: "#5578df" },
+	{ id: 2, title: "Kaleido Cultural Fest", category: "Cultural", month: "JAN", day: "24", date: "January 24, 2027", time: "10:00 AM", venue: "Main Auditorium", icon: "✦", color: "#ae69cf" },
+	{ id: 3, title: "Intercollege Sports Meet", category: "Sports", month: "FEB", day: "02", date: "February 2, 2027", time: "8:30 AM", venue: "College Stadium", icon: "⚽", color: "#43a77a" },
+	{ id: 4, title: "Open Mic & Acoustic Evening", category: "Music", month: "FEB", day: "06", date: "February 6, 2027", time: "5:30 PM", venue: "Student Plaza", icon: "♫", color: "#e08b52" },
+	{ id: 5, title: "Alumni Career Mixer", category: "Career", month: "FEB", day: "12", date: "February 12, 2027", time: "2:00 PM", venue: "Seminar Hall A", icon: "↗", color: "#398fa6" },
+	{ id: 6, title: "Campus Photography Walk", category: "Community", month: "FEB", day: "17", date: "February 17, 2027", time: "4:00 PM", venue: "Meet at the Library", icon: "◎", color: "#cb6486" },
+	{ id: 7, title: "Build a Bot Workshop", category: "Workshop", month: "FEB", day: "24", date: "February 24, 2027", time: "10:00 AM", venue: "Robotics Lab", icon: "⚙", color: "#5578df" },
+	{ id: 8, title: "Student Startup Pitch Day", category: "Entrepreneurship", month: "MAR", day: "05", date: "March 5, 2027", time: "1:00 PM", venue: "Innovation Centre", icon: "↗", color: "#e08b52" },
+	{ id: 9, title: "Spring Music Night", category: "Music", month: "MAR", day: "12", date: "March 12, 2027", time: "6:00 PM", venue: "Open-Air Theatre", icon: "♫", color: "#ae69cf" },
+	{ id: 10, title: "Green Campus Volunteer Day", category: "Community", month: "MAR", day: "20", date: "March 20, 2027", time: "9:00 AM", venue: "North Campus Gate", icon: "♥", color: "#43a77a" },
+];
+
+const collegeCommunities = [
+	{ id: "code-coffee", name: "Code & Coffee Club", category: "Technology", icon: "⌘", color: "#5578df", description: "Build projects, solve coding challenges, and learn together over coffee.", members: [{ name: "Aarav Kumar", department: "Computer Science", year: "3rd Year" }, { name: "Meera S", department: "Information Technology", year: "2nd Year" }, { name: "Kavin Raj", department: "Computer Science", year: "4th Year" }] },
+	{ id: "campus-creators", name: "Campus Creators", category: "Creative", icon: "✦", color: "#ae69cf", description: "A friendly space for design, writing, video, and creative ideas.", members: [{ name: "Ishita R", department: "Fashion Technology", year: "2nd Year" }, { name: "Nithin Paul", department: "Media Studies", year: "3rd Year" }, { name: "Diya Mohan", department: "Computer Applications", year: "1st Year" }] },
+	{ id: "football-crew", name: "Weekend Football Crew", category: "Sports", icon: "⚽", color: "#43a77a", description: "Find teammates, organize friendly matches, and enjoy the game.", members: [{ name: "Rohan V", department: "Mechanical Engineering", year: "3rd Year" }, { name: "Sanjay K", department: "Civil Engineering", year: "2nd Year" }, { name: "Arjun N", department: "Electrical Engineering", year: "4th Year" }] },
+	{ id: "eco-warriors", name: "Eco Warriors", category: "Community", icon: "♧", color: "#43a77a", description: "Small campus actions for a cleaner, greener community.", members: [{ name: "Ananya P", department: "Biotechnology", year: "2nd Year" }, { name: "Vishal M", department: "Chemical Engineering", year: "3rd Year" }, { name: "Sara John", department: "Food Technology", year: "1st Year" }] },
+	{ id: "music-room", name: "The Music Room", category: "Music", icon: "♫", color: "#e08b52", description: "Jam, share playlists, and meet musicians from across campus.", members: [{ name: "Aditi Rao", department: "Computer Science", year: "2nd Year" }, { name: "Joel Thomas", department: "Electronics", year: "3rd Year" }, { name: "Pranav S", department: "Mechanical Engineering", year: "1st Year" }] },
+	{ id: "startup-circle", name: "Student Startup Circle", category: "Career", icon: "↗", color: "#398fa6", description: "Share early ideas, find collaborators, and learn about startups.", members: [{ name: "Rahul Dev", department: "Management Studies", year: "2nd Year" }, { name: "Keerthi B", department: "Information Technology", year: "3rd Year" }, { name: "Naveen Kumar", department: "Computer Science", year: "4th Year" }] },
+	{ id: "book-chai", name: "Books & Chai", category: "Reading", icon: "▤", color: "#cb6486", description: "Trade book recommendations and find your next great read.", members: [{ name: "Maya S", department: "English", year: "2nd Year" }, { name: "Adarsh P", department: "Civil Engineering", year: "1st Year" }, { name: "Lavanya R", department: "Computer Applications", year: "3rd Year" }] },
+	{ id: "photo-walk", name: "Lens & Light", category: "Photography", icon: "◎", color: "#cb6486", description: "Go on photo walks and capture everyday campus moments.", members: [{ name: "Harini G", department: "Textile Technology", year: "2nd Year" }, { name: "Akash D", department: "Computer Science", year: "3rd Year" }, { name: "Sanjana P", department: "Information Technology", year: "1st Year" }] },
+	{ id: "board-games", name: "Board Game Society", category: "Games", icon: "◇", color: "#ae69cf", description: "Find a table for chess, strategy games, and relaxed game nights.", members: [{ name: "Dev M", department: "Automobile Engineering", year: "2nd Year" }, { name: "Riya S", department: "Biotechnology", year: "3rd Year" }, { name: "Manoj K", department: "Computer Science", year: "1st Year" }] },
+	{ id: "women-in-tech", name: "Women in Tech", category: "Technology", icon: "✧", color: "#5578df", description: "Connect, mentor, and celebrate women building technology.", members: [{ name: "Pooja N", department: "Information Technology", year: "3rd Year" }, { name: "Sneha R", department: "Computer Science", year: "2nd Year" }, { name: "Divya K", department: "Artificial Intelligence", year: "4th Year" }] },
+];
+
+function readJoinedCommunities(userId) {
+	try {
+		const saved = JSON.parse(localStorage.getItem(`liko-joined-communities-${userId}`) || "[]");
+		return Array.isArray(saved) ? saved : [];
+	} catch {
+		return [];
+	}
+}
+
+function readDarkTheme(userId) {
+	try {
+		return localStorage.getItem(`liko-dark-theme-${userId}`) === "true";
+	} catch {
+		return false;
+	}
+}
+
 function Profile({ user, onUserUpdated, onLogout }) {
 	const [profile, setProfile] = useState(() => profileFromUser(user));
 	const [editOpen, setEditOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState("profile");
+	const [interestedEvents, setInterestedEvents] = useState([]);
+	const [joinedCommunities, setJoinedCommunities] = useState(() => readJoinedCommunities(user._id || user.username));
+	const [expandedCommunity, setExpandedCommunity] = useState(null);
+	const [discoverPeople, setDiscoverPeople] = useState([]);
+	const [discoverLoading, setDiscoverLoading] = useState(false);
+	const [discoverError, setDiscoverError] = useState("");
+	const [discoverSearch, setDiscoverSearch] = useState("");
+	const [discoverFilter, setDiscoverFilter] = useState("all");
 	const [image, setImage] = useState(null);
 	const [newInterest, setNewInterest] = useState("");
 	const [message, setMessage] = useState("");
-	const [privacy, setPrivacy] = useState(true);
+	const [privacy, setPrivacy] = useState(user.discoverable !== false);
 	const [notifications, setNotifications] = useState(true);
 	const [showPassword, setShowPassword] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const [darkTheme, setDarkTheme] = useState(() => readDarkTheme(user._id || user.username));
 
 	const fileRef = useRef(null);
 
+	const openDiscover = () => {
+		setDiscoverLoading(true);
+		setDiscoverError("");
+		setActiveTab("discover");
+	};
+
+	useEffect(() => {
+		if (activeTab !== "discover") return undefined;
+
+		let cancelled = false;
+		apiRequest("/users/discover")
+			.then(({ people }) => {
+				if (!cancelled) setDiscoverPeople(people);
+			})
+			.catch((error) => {
+				if (!cancelled) setDiscoverError(error.message || "Could not load students.");
+			})
+			.finally(() => {
+				if (!cancelled) setDiscoverLoading(false);
+			});
+
+		return () => { cancelled = true; };
+	}, [activeTab]);
+
+	const filteredPeople = discoverPeople.filter((person) => {
+		const query = discoverSearch.trim().toLowerCase();
+		const matchesSearch = !query || [person.name, person.username, person.department, person.college, ...(person.interests || [])]
+			.some((value) => String(value || "").toLowerCase().includes(query));
+		const matchesFilter = discoverFilter === "all"
+			|| (discoverFilter === "interests" && person.sharedInterests.length > 0)
+			|| (discoverFilter === "department" && person.sameDepartment);
+		return matchesSearch && matchesFilter;
+	});
+
+	const handlePrivacyChange = async (enabled) => {
+		setPrivacy(enabled);
+		try {
+			const { user: updatedUser } = await apiRequest("/users/me", {
+				method: "PUT",
+				body: JSON.stringify({ discoverable: enabled }),
+			});
+			onUserUpdated(updatedUser);
+			setMessage(enabled ? "Your profile is discoverable." : "Your profile is hidden from discovery.");
+		} catch (error) {
+			setPrivacy(!enabled);
+			setMessage(error.message || "Could not update your privacy setting.");
+		}
+	};
+
 	const updateField = (field, value) => {
 		setProfile(prev => ({ ...prev, [field]: value }));
+	};
+
+	const saveInterests = async (interests) => {
+		const previousInterests = profile.interests;
+		updateField("interests", interests);
+		try {
+			const { user: updatedUser } = await apiRequest("/users/me", {
+				method: "PUT",
+				body: JSON.stringify({ interests }),
+			});
+			setProfile((current) => ({ ...current, interests: updatedUser.interests || interests }));
+			onUserUpdated(updatedUser);
+			setMessage("Interests saved. Your matches are up to date.");
+		} catch (error) {
+			setProfile((current) => ({ ...current, interests: previousInterests }));
+			setMessage(error.message || "Could not save your interests.");
+		}
 	};
 
 	const addInterest = (interest) => {
@@ -52,16 +172,39 @@ function Profile({ user, onUserUpdated, onLogout }) {
 			return;
 		}
 
-		updateField("interests", [...profile.interests, value]);
+		void saveInterests([...profile.interests, value]);
 		setNewInterest("");
-		setMessage("");
 	};
 
 	const removeInterest = (interest) => {
-		updateField(
-			"interests",
-			profile.interests.filter(item => item !== interest)
-		);
+		void saveInterests(profile.interests.filter(item => item !== interest));
+	};
+
+	const toggleEventInterest = (eventId) => {
+		setInterestedEvents((current) => current.includes(eventId)
+			? current.filter((id) => id !== eventId)
+			: [...current, eventId]);
+	};
+
+	const toggleCommunityMembership = (communityId) => {
+		const updated = joinedCommunities.includes(communityId)
+			? joinedCommunities.filter((id) => id !== communityId)
+			: [...joinedCommunities, communityId];
+		setJoinedCommunities(updated);
+		try {
+			localStorage.setItem(`liko-joined-communities-${user._id || user.username}`, JSON.stringify(updated));
+		} catch {
+			setMessage("Your membership could not be saved in this browser.");
+		}
+	};
+
+	const updateDarkTheme = (enabled) => {
+		setDarkTheme(enabled);
+		try {
+			localStorage.setItem(`liko-dark-theme-${user._id || user.username}`, String(enabled));
+		} catch {
+			setMessage("Your theme preference could not be saved in this browser.");
+		}
 	};
 
 	const handleImage = (e) => {
@@ -121,7 +264,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 	};
 
 	return (
-		<div className="liko-profile">
+		<div className={darkTheme ? "liko-profile dark-theme" : "liko-profile"}>
 
 			{/* Sidebar */}
 			<aside className="profile-sidebar">
@@ -140,24 +283,30 @@ function Profile({ user, onUserUpdated, onLogout }) {
 				</button>
 
 				<button
-					className="nav-item"
-					onClick={() => alert("Student discovery coming soon!")}
+					className={activeTab === "discover" ? "nav-item active" : "nav-item"}
+					onClick={openDiscover}
 				>
 					<span>♧</span> Discover People
 				</button>
 
 				<button
-					className="nav-item"
-					onClick={() => alert("Communities coming soon!")}
+					className={activeTab === "communities" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("communities")}
 				>
 					<span>◎</span> Communities
 				</button>
 
 				<button
-					className="nav-item"
-					onClick={() => alert("Events coming soon!")}
+					className={activeTab === "events" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("events")}
 				>
 					<span>▦</span> Events
+				</button>
+				<button
+					className={activeTab === "about" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("about")}
+				>
+					<span>ⓘ</span> About LIKO
 				</button>
 
 				<div className="sidebar-bottom">
@@ -184,8 +333,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 				<header className="topbar">
 					<div>
-						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : "Settings"}</p>
-						<h2>{activeTab === "profile" ? "My Profile" : "Account Settings"}</h2>
+						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Events" : activeTab === "communities" ? "Communities" : "Settings"}</p>
+						<h2>{{ profile: "My Profile", discover: "Discover People", about: "About LIKO", events: "Campus Events", communities: "Campus Communities", settings: "Account Settings" }[activeTab]}</h2>
 					</div>
 
 					<div className="topbar-right">
@@ -348,7 +497,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 									<button
 										className="discover-btn"
-										onClick={() => alert("Student discovery will be available soon!")}
+						onClick={openDiscover}
 									>
 										Discover Students <span>→</span>
 									</button>
@@ -386,7 +535,148 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						</div>
 
 					</>
-				) : (
+				) : activeTab === "discover" ? (
+					<section className="people-page">
+						<div className="people-heading">
+							<div>
+								<span className="people-eyebrow">YOUR CAMPUS COMMUNITY</span>
+								<h2>Find people who get you.</h2>
+								<p>People are ranked by shared interests, department, college, and year.</p>
+							</div>
+							<span className="people-count">{filteredPeople.length} students</span>
+						</div>
+
+						<div className="people-controls">
+							<input type="search" value={discoverSearch} onChange={(event) => setDiscoverSearch(event.target.value)} placeholder="Search names, departments, or interests" aria-label="Search students" />
+							<div className="people-filters" aria-label="Filter students">
+								{[["all", "Everyone"], ["interests", "Shared interests"], ["department", "My department"]].map(([value, label]) => (
+									<button key={value} className={discoverFilter === value ? "selected" : ""} onClick={() => setDiscoverFilter(value)}>{label}</button>
+								))}
+							</div>
+						</div>
+
+						{discoverLoading ? (
+							<div className="people-empty">Finding people for you…</div>
+						) : discoverError ? (
+							<div className="people-empty people-error">{discoverError}</div>
+						) : filteredPeople.length ? (
+							<div className="people-grid">
+								{filteredPeople.map((person) => (
+									<article className="person-card" key={person._id}>
+										<div className="person-card-top">
+											<span className="person-avatar">{person.name?.charAt(0).toUpperCase() || "?"}</span>
+											<span className="person-match">{person.sharedInterests.length ? `${person.sharedInterests.length} interests in common` : person.sameDepartment ? "Same department" : person.sameCollege ? "Same college" : person.sameYear ? "Same year" : "LIKO student"}</span>
+										</div>
+										<h3>{person.name}</h3>
+										<p className="person-username">@{person.username}</p>
+										<p className="person-details">{person.department} · {person.year}</p>
+										<p className="person-college">{person.college}</p>
+										{person.bio && <p className="person-bio">{person.bio}</p>}
+										{person.sharedInterests.length > 0 ? (
+											<div className="person-interests"><strong>In common</strong><div>{person.sharedInterests.map((interest) => <span key={interest}>{interest}</span>)}</div></div>
+										) : <p className="person-no-interests">You may share a campus, class, or year.</p>}
+									</article>
+								))}
+							</div>
+						) : (
+							<div className="people-empty">{discoverPeople.length ? "No students match those filters. Try another search." : "No discoverable students yet. Invite classmates to join LIKO!"}</div>
+						)}
+					</section>
+				) : activeTab === "communities" ? (
+					<section className="communities-page">
+						<div className="communities-heading">
+							<div>
+								<span className="communities-eyebrow">FIND YOUR PEOPLE</span>
+								<h2>Communities for campus life.</h2>
+								<p>Join a group, meet students with shared interests, and take part.</p>
+							</div>
+							<span className="communities-count">{collegeCommunities.length} communities</span>
+						</div>
+						<div className="communities-grid">
+							{collegeCommunities.map((community) => {
+								const isMember = joinedCommunities.includes(community.id);
+								const members = isMember
+									? [...community.members, { name: profile.name, department: profile.department, year: profile.year, isYou: true }]
+									: community.members;
+								const isExpanded = expandedCommunity === community.id;
+
+								return (
+									<article className="community-card" key={community.id}>
+										<div className="community-card-heading">
+											<span className="community-icon" style={{ "--community-color": community.color }}>{community.icon}</span>
+											<span className="community-category">{community.category}</span>
+										</div>
+										<h3>{community.name}</h3>
+										<p className="community-description">{community.description}</p>
+										<p className="community-member-count">♧ {members.length} members</p>
+										<div className="community-card-actions">
+											<button
+												className={isMember ? "community-join joined" : "community-join"}
+												aria-pressed={isMember}
+												onClick={() => toggleCommunityMembership(community.id)}
+											>
+												{isMember ? "Joined ✓" : "Join community"}
+											</button>
+											<button
+												type="button"
+												className="community-members-toggle"
+												aria-expanded={isExpanded}
+												onClick={() => setExpandedCommunity(isExpanded ? null : community.id)}
+											>
+												{isExpanded ? "Hide people" : "View people"}
+											</button>
+										</div>
+										{isExpanded && (
+											<div className="community-members-list">
+												<strong>People in this community</strong>
+												{members.map((member) => (
+													<div className="community-member" key={`${community.id}-${member.name}`}>
+														<span className="community-member-avatar">{member.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span>
+														<span><b>{member.name}</b><small>{member.department} · {member.year}</small></span>
+														{member.isYou && <em>You</em>}
+													</div>
+												))}
+											</div>
+										)}
+									</article>
+								);
+							})}
+						</div>
+					</section>
+				) : activeTab === "events" ? (
+					<section className="events-page">
+						<div className="events-heading">
+							<div>
+								<span className="events-eyebrow">CAMPUS CALENDAR</span>
+								<h2>Find your next thing.</h2>
+								<p>Meet people, try something new, and make campus memories.</p>
+							</div>
+							<span className="events-count">{collegeEvents.length} events</span>
+						</div>
+						<div className="events-grid">
+							{collegeEvents.map((event) => {
+								const isInterested = interestedEvents.includes(event.id);
+								return (
+									<article className="event-card" key={event.id}>
+										<div className="event-card-top">
+											<span className="event-icon" style={{ "--event-color": event.color }}>{event.icon}</span>
+											<span className="event-category">{event.category}</span>
+											<time className="event-date">
+												<span>{event.month}</span><strong>{event.day}</strong>
+											</time>
+										</div>
+										<h3>{event.title}</h3>
+										<p className="event-detail"><span>◷</span>{event.date} · {event.time}</p>
+										<p className="event-detail"><span>⌖</span>{event.venue}</p>
+										<button className={isInterested ? "event-interest interested" : "event-interest"} onClick={() => toggleEventInterest(event.id)}>
+											{isInterested ? "Interested ✓" : "I'm interested"}
+										</button>
+									</article>
+								);
+							})}
+						</div>
+					</section>
+				) : activeTab === "settings" ? (
 					<section className="content-card settings-card">
 						<h3>Account Preferences</h3>
 						<p>Manage your LIKO account and personal preferences.</p>
@@ -395,7 +685,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							title="Privacy Settings"
 							description="Allow other students to discover your profile."
 							checked={privacy}
-							onChange={setPrivacy}
+							onChange={handlePrivacyChange}
 						/>
 
 						<Setting
@@ -403,6 +693,13 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							description="Receive updates about friends, communities and events."
 							checked={notifications}
 							onChange={setNotifications}
+						/>
+
+						<Setting
+							title="Dark Theme"
+							description="Use darker colors throughout LIKO to reduce screen brightness."
+							checked={darkTheme}
+							onChange={updateDarkTheme}
 						/>
 
 						<div className="setting-row">
@@ -432,6 +729,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							<button className="logout-btn" onClick={logout}>Logout ↗</button>
 						</div>
 					</section>
+				) : (
+					<About />
 				)}
 			</main>
 
