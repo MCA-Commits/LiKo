@@ -140,16 +140,6 @@ function Profile({ user, onUserUpdated, onLogout }) {
 		}
 	};
 
-	const renderAvatar = (large = false) => (
-		<div className={`avatar ${large ? "avatar-large" : ""}`}>
-			{image ? (
-				<img src={image} alt="Profile" />
-			) : (
-				profile.name.charAt(0).toUpperCase()
-			)}
-		</div>
-	);
-
 	return (
 		<div className="liko-profile">
 
@@ -206,7 +196,6 @@ function Profile({ user, onUserUpdated, onLogout }) {
 					</button>
 
 					<div className="sidebar-user">
-						{renderAvatar()}
 						<Avatar image={image} name={profile.name} />
 						<div>
 							<strong>{profile.name}</strong>
@@ -240,7 +229,6 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							<div className="hero-decoration" />
 							<div className="hero-content">
 								<div className="hero-avatar-wrapper">
-										{renderAvatar(true)}
 									<Avatar large image={image} name={profile.name} />
 									<button
 										className="avatar-edit"
@@ -521,7 +509,6 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						</div>
 
 						<div className="modal-avatar">
-							{renderAvatar()}
 							<Avatar image={image} name={profile.name} />
 							<button type="button" onClick={() => fileRef.current.click()}>Change Photo</button>
 						</div>
