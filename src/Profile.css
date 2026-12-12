@@ -327,6 +327,11 @@
 	box-shadow: 0 7px 17px #346cc733;
 }
 
+.primary-btn:disabled {
+	opacity: .7;
+	cursor: wait;
+}
+
 .hero-edit {
 	align-self: flex-start;
 	margin-left: auto;

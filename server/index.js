@@ -1,0 +1,171 @@
+import "dotenv/config";
+import bcrypt from "bcryptjs";
+import cors from "cors";
+import express from "express";
+import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+import process from "node:process";
+import User from "./models/User.js";
+
+const app = express();
+const port = Number(process.env.PORT) || 5000;
+const jwtSecret = process.env.JWT_SECRET;
+
+app.use(cors());
+app.use(express.json({ limit: "20kb" }));
+
+function publicUser(user) {
+  const safeUser = user.toObject();
+  delete safeUser.passwordHash;
+  delete safeUser.__v;
+  return { ...safeUser, _id: String(user._id) };
+}
+
+function issueToken(user) {
+  return jwt.sign({ sub: String(user._id) }, jwtSecret, { expiresIn: "7d" });
+}
+
+async function authenticate(req, res, next) {
+  const authorization = req.get("authorization") || "";
+  const [scheme, token] = authorization.split(" ");
+  if (scheme !== "Bearer" || !token) {
+    return res.status(401).json({ message: "Please log in to continue." });
+  }
+
+  try {
+    const payload = jwt.verify(token, jwtSecret);
+    const user = await User.findById(payload.sub);
+    if (!user) {
+      return res.status(401).json({ message: "Your session is no longer valid." });
+    }
+    req.user = user;
+    return next();
+  } catch (error) {
+    if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") {
+      return res.status(401).json({ message: "Your session has expired. Please log in again." });
+    }
+    return next(error);
+  }
+}
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok", database: mongoose.connection.readyState === 1 });
+});
+
+app.post("/api/auth/register", async (req, res, next) => {
+  try {
+    const { name, username, email, password, department, year, college } = req.body;
+    if (![name, username, email, password, department, year, college].every(
+      (value) => typeof value === "string" && value.trim(),
+    )) {
+      return res.status(400).json({ message: "Please complete all registration fields." });
+    }
+    if (password.length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters." });
+    }
+    if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
+      return res.status(400).json({ message: "Username must be 3-30 letters, numbers, or underscores." });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ message: "Please enter a valid email address." });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await User.create({
+      name: name.trim(),
+      username: username.trim().toLowerCase(),
+      email: email.trim().toLowerCase(),
+      passwordHash,
+      department: department.trim(),
+      year: year.trim(),
+      college: college.trim(),
+    });
+
+    return res.status(201).json({
+      message: "Account created successfully.",
+      user: publicUser(user),
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      const field = Object.keys(error.keyPattern || {})[0];
+      return res.status(409).json({
+        message: field === "username" ? "That username is already taken." : "An account with that email already exists.",
+      });
+    }
+    return next(error);
+  }
+});
+
+app.post("/api/auth/login", async (req, res, next) => {
+  try {
+    const { identifier, password } = req.body;
+    if (typeof identifier !== "string" || typeof password !== "string" || !identifier.trim() || !password) {
+      return res.status(400).json({ message: "Enter your email/username and password." });
+    }
+
+    const normalizedIdentifier = identifier.trim().toLowerCase();
+    const user = await User.findOne({
+      $or: [{ email: normalizedIdentifier }, { username: normalizedIdentifier }],
+    }).select("+passwordHash");
+
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(401).json({ message: "Invalid email/username or password." });
+    }
+
+    return res.json({ token: issueToken(user), user: publicUser(user) });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.get("/api/auth/me", authenticate, (req, res) => {
+  res.json({ user: publicUser(req.user) });
+});
+
+app.put("/api/users/me", authenticate, async (req, res, next) => {
+  try {
+    const editableFields = [
+      "name", "username", "email", "department", "year", "college",
+      "bio", "dob", "gender", "location", "github", "instagram", "linkedin", "interests",
+    ];
+    for (const field of editableFields) {
+      if (Object.hasOwn(req.body, field)) {
+        req.user[field] = field === "email" || field === "username"
+          ? String(req.body[field]).trim().toLowerCase()
+          : req.body[field];
+      }
+    }
+    await req.user.save();
+    return res.json({ user: publicUser(req.user) });
+  } catch (error) {
+    if (error.code === 11000) {
+      const field = Object.keys(error.keyPattern || {})[0];
+      return res.status(409).json({
+        message: field === "username" ? "That username is already taken." : "An account with that email already exists.",
+      });
+    }
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ message: "Please check your profile details and try again." });
+    }
+    return next(error);
+  }
+});
+
+app.use((error, _req, res, _next) => {
+  void _next;
+  console.error(error);
+  return res.status(500).json({ message: "An unexpected server error occurred." });
+});
+
+if (!process.env.MONGODB_URI || !jwtSecret || jwtSecret.length < 32) {
+  throw new Error("Set MONGODB_URI and a JWT_SECRET of at least 32 characters in server/.env.");
+}
+
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => {
+    app.listen(port, () => console.log(`LIKO API listening on http://localhost:${port}`));
+  })
+  .catch((error) => {
+    console.error("Could not connect to MongoDB:", error);
+    process.exitCode = 1;
+  });

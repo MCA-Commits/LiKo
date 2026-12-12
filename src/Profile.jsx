@@ -25,6 +25,32 @@ const initialProfile = {
 
 function Profile() {
 	const [profile, setProfile] = useState(initialProfile);
+import { apiRequest } from "./api.js";
+
+const profileFromUser = (user) => ({
+	name: user.name || "",
+	username: user.username || "",
+	email: user.email || "",
+	department: user.department || "",
+	year: user.year || "",
+	college: user.college || "",
+	memberId: user._id ? `LIKO-${user._id.slice(-8).toUpperCase()}` : "LIKO-MEMBER",
+	bio: user.bio || "",
+	dob: user.dob || "",
+	gender: user.gender || "Prefer not to say",
+	location: user.location || "",
+	github: user.github || "",
+	instagram: user.instagram || "",
+	linkedin: user.linkedin || "",
+	interests: user.interests || [],
+	friends: 0,
+	communities: 0,
+	events: 0,
+	studyGroups: 0,
+});
+
+function Profile({ user, onUserUpdated, onLogout }) {
+	const [profile, setProfile] = useState(() => profileFromUser(user));
 	const [editOpen, setEditOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState("profile");
 	const [image, setImage] = useState(null);
@@ -33,6 +59,7 @@ function Profile() {
 	const [privacy, setPrivacy] = useState(true);
 	const [notifications, setNotifications] = useState(true);
 	const [showPassword, setShowPassword] = useState(false);
+	const [saving, setSaving] = useState(false);
 
 	const fileRef = useRef(null);
 
@@ -80,7 +107,7 @@ function Profile() {
 		reader.readAsDataURL(file);
 	};
 
-	const saveProfile = (e) => {
+	const saveProfile = async (e) => {
 		e.preventDefault();
 
 		if (!profile.name.trim() || !profile.department.trim()) {
@@ -93,14 +120,27 @@ function Profile() {
 			return;
 		}
 
-		setEditOpen(false);
-		setMessage("Profile updated successfully!");
-		setTimeout(() => setMessage(""), 3000);
+		setSaving(true);
+		try {
+			const { user: updatedUser } = await apiRequest("/users/me", {
+				method: "PUT",
+				body: JSON.stringify(profile),
+			});
+			setProfile(profileFromUser(updatedUser));
+			onUserUpdated(updatedUser);
+			setEditOpen(false);
+			setMessage("Profile updated successfully!");
+			setTimeout(() => setMessage(""), 3000);
+		} catch (error) {
+			setMessage(error.message || "Unable to update your profile.");
+		} finally {
+			setSaving(false);
+		}
 	};
 
 	const logout = () => {
 		if (window.confirm("Are you sure you want to logout?")) {
-			alert("Logout is a frontend demonstration. Connect your authentication system here.");
+			onLogout();
 		}
 	};
 
@@ -165,6 +205,7 @@ function Profile() {
 
 					<div className="sidebar-user">
 						{renderAvatar()}
+						<Avatar image={image} name={profile.name} />
 						<div>
 							<strong>{profile.name}</strong>
 							<small>{profile.department} Student</small>
@@ -198,6 +239,7 @@ function Profile() {
 							<div className="hero-content">
 								<div className="hero-avatar-wrapper">
 										{renderAvatar(true)}
+									<Avatar large image={image} name={profile.name} />
 									<button
 										className="avatar-edit"
 										onClick={() => fileRef.current.click()}
@@ -443,6 +485,7 @@ function Profile() {
 
 						<div className="modal-avatar">
 							{renderAvatar()}
+							<Avatar image={image} name={profile.name} />
 							<button type="button" onClick={() => fileRef.current.click()}>Change Photo</button>
 						</div>
 
@@ -506,7 +549,9 @@ function Profile() {
 
 						<div className="modal-actions">
 							<button type="button" className="secondary-btn" onClick={() => setEditOpen(false)}>Cancel</button>
-							<button type="submit" className="primary-btn">Save Changes ✓</button>
+							<button type="submit" className="primary-btn" disabled={saving}>
+								{saving ? "Saving..." : "Save Changes ✓"}
+							</button>
 						</div>
 					</form>
 				</div>
@@ -521,6 +566,14 @@ function Info({ label, value }) {
 		<div className="info-item">
 			<small>{label}</small>
 			<strong>{value || "Not provided"}</strong>
+		</div>
+	);
+}
+
+function Avatar({ large = false, image, name }) {
+	return (
+		<div className={`avatar ${large ? "avatar-large" : ""}`}>
+			{image ? <img src={image} alt="Profile" /> : name.charAt(0).toUpperCase()}
 		</div>
 	);
 }
