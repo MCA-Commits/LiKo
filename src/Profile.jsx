@@ -38,11 +38,35 @@ const collegeEvents = [
 	{ id: 10, title: "Green Campus Volunteer Day", category: "Community", month: "MAR", day: "20", date: "March 20, 2027", time: "9:00 AM", venue: "North Campus Gate", icon: "♥", color: "#43a77a" },
 ];
 
+const collegeCommunities = [
+	{ id: "code-coffee", name: "Code & Coffee Club", category: "Technology", icon: "⌘", color: "#5578df", description: "Build projects, solve coding challenges, and learn together over coffee.", members: [{ name: "Aarav Kumar", department: "Computer Science", year: "3rd Year" }, { name: "Meera S", department: "Information Technology", year: "2nd Year" }, { name: "Kavin Raj", department: "Computer Science", year: "4th Year" }] },
+	{ id: "campus-creators", name: "Campus Creators", category: "Creative", icon: "✦", color: "#ae69cf", description: "A friendly space for design, writing, video, and creative ideas.", members: [{ name: "Ishita R", department: "Fashion Technology", year: "2nd Year" }, { name: "Nithin Paul", department: "Media Studies", year: "3rd Year" }, { name: "Diya Mohan", department: "Computer Applications", year: "1st Year" }] },
+	{ id: "football-crew", name: "Weekend Football Crew", category: "Sports", icon: "⚽", color: "#43a77a", description: "Find teammates, organize friendly matches, and enjoy the game.", members: [{ name: "Rohan V", department: "Mechanical Engineering", year: "3rd Year" }, { name: "Sanjay K", department: "Civil Engineering", year: "2nd Year" }, { name: "Arjun N", department: "Electrical Engineering", year: "4th Year" }] },
+	{ id: "eco-warriors", name: "Eco Warriors", category: "Community", icon: "♧", color: "#43a77a", description: "Small campus actions for a cleaner, greener community.", members: [{ name: "Ananya P", department: "Biotechnology", year: "2nd Year" }, { name: "Vishal M", department: "Chemical Engineering", year: "3rd Year" }, { name: "Sara John", department: "Food Technology", year: "1st Year" }] },
+	{ id: "music-room", name: "The Music Room", category: "Music", icon: "♫", color: "#e08b52", description: "Jam, share playlists, and meet musicians from across campus.", members: [{ name: "Aditi Rao", department: "Computer Science", year: "2nd Year" }, { name: "Joel Thomas", department: "Electronics", year: "3rd Year" }, { name: "Pranav S", department: "Mechanical Engineering", year: "1st Year" }] },
+	{ id: "startup-circle", name: "Student Startup Circle", category: "Career", icon: "↗", color: "#398fa6", description: "Share early ideas, find collaborators, and learn about startups.", members: [{ name: "Rahul Dev", department: "Management Studies", year: "2nd Year" }, { name: "Keerthi B", department: "Information Technology", year: "3rd Year" }, { name: "Naveen Kumar", department: "Computer Science", year: "4th Year" }] },
+	{ id: "book-chai", name: "Books & Chai", category: "Reading", icon: "▤", color: "#cb6486", description: "Trade book recommendations and find your next great read.", members: [{ name: "Maya S", department: "English", year: "2nd Year" }, { name: "Adarsh P", department: "Civil Engineering", year: "1st Year" }, { name: "Lavanya R", department: "Computer Applications", year: "3rd Year" }] },
+	{ id: "photo-walk", name: "Lens & Light", category: "Photography", icon: "◎", color: "#cb6486", description: "Go on photo walks and capture everyday campus moments.", members: [{ name: "Harini G", department: "Textile Technology", year: "2nd Year" }, { name: "Akash D", department: "Computer Science", year: "3rd Year" }, { name: "Sanjana P", department: "Information Technology", year: "1st Year" }] },
+	{ id: "board-games", name: "Board Game Society", category: "Games", icon: "◇", color: "#ae69cf", description: "Find a table for chess, strategy games, and relaxed game nights.", members: [{ name: "Dev M", department: "Automobile Engineering", year: "2nd Year" }, { name: "Riya S", department: "Biotechnology", year: "3rd Year" }, { name: "Manoj K", department: "Computer Science", year: "1st Year" }] },
+	{ id: "women-in-tech", name: "Women in Tech", category: "Technology", icon: "✧", color: "#5578df", description: "Connect, mentor, and celebrate women building technology.", members: [{ name: "Pooja N", department: "Information Technology", year: "3rd Year" }, { name: "Sneha R", department: "Computer Science", year: "2nd Year" }, { name: "Divya K", department: "Artificial Intelligence", year: "4th Year" }] },
+];
+
+function readJoinedCommunities(userId) {
+	try {
+		const saved = JSON.parse(localStorage.getItem(`liko-joined-communities-${userId}`) || "[]");
+		return Array.isArray(saved) ? saved : [];
+	} catch {
+		return [];
+	}
+}
+
 function Profile({ user, onUserUpdated, onLogout }) {
 	const [profile, setProfile] = useState(() => profileFromUser(user));
 	const [editOpen, setEditOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState("profile");
 	const [interestedEvents, setInterestedEvents] = useState([]);
+	const [joinedCommunities, setJoinedCommunities] = useState(() => readJoinedCommunities(user._id || user.username));
+	const [expandedCommunity, setExpandedCommunity] = useState(null);
 	const [image, setImage] = useState(null);
 	const [newInterest, setNewInterest] = useState("");
 	const [message, setMessage] = useState("");
@@ -82,6 +106,18 @@ function Profile({ user, onUserUpdated, onLogout }) {
 		setInterestedEvents((current) => current.includes(eventId)
 			? current.filter((id) => id !== eventId)
 			: [...current, eventId]);
+	};
+
+	const toggleCommunityMembership = (communityId) => {
+		const updated = joinedCommunities.includes(communityId)
+			? joinedCommunities.filter((id) => id !== communityId)
+			: [...joinedCommunities, communityId];
+		setJoinedCommunities(updated);
+		try {
+			localStorage.setItem(`liko-joined-communities-${user._id || user.username}`, JSON.stringify(updated));
+		} catch {
+			setMessage("Your membership could not be saved in this browser.");
+		}
 	};
 
 	const handleImage = (e) => {
@@ -167,8 +203,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 				</button>
 
 				<button
-					className="nav-item"
-					onClick={() => alert("Communities coming soon!")}
+					className={activeTab === "communities" ? "nav-item active" : "nav-item"}
+					onClick={() => setActiveTab("communities")}
 				>
 					<span>◎</span> Communities
 				</button>
@@ -210,8 +246,8 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 				<header className="topbar">
 					<div>
-						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Events" : "Settings"}</p>
-						<h2>{activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Campus Events" : "Account Settings"}</h2>
+						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Events" : activeTab === "communities" ? "Communities" : "Settings"}</p>
+						<h2>{activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Campus Events" : activeTab === "communities" ? "Campus Communities" : "Account Settings"}</h2>
 					</div>
 
 					<div className="topbar-right">
@@ -412,6 +448,67 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						</div>
 
 					</>
+				) : activeTab === "communities" ? (
+					<section className="communities-page">
+						<div className="communities-heading">
+							<div>
+								<span className="communities-eyebrow">FIND YOUR PEOPLE</span>
+								<h2>Communities for campus life.</h2>
+								<p>Join a group, meet students with shared interests, and take part.</p>
+							</div>
+							<span className="communities-count">{collegeCommunities.length} communities</span>
+						</div>
+						<div className="communities-grid">
+							{collegeCommunities.map((community) => {
+								const isMember = joinedCommunities.includes(community.id);
+								const members = isMember
+									? [...community.members, { name: profile.name, department: profile.department, year: profile.year, isYou: true }]
+									: community.members;
+								const isExpanded = expandedCommunity === community.id;
+
+								return (
+									<article className="community-card" key={community.id}>
+										<div className="community-card-heading">
+											<span className="community-icon" style={{ "--community-color": community.color }}>{community.icon}</span>
+											<span className="community-category">{community.category}</span>
+										</div>
+										<h3>{community.name}</h3>
+										<p className="community-description">{community.description}</p>
+										<p className="community-member-count">♧ {members.length} members</p>
+										<div className="community-card-actions">
+											<button
+												className={isMember ? "community-join joined" : "community-join"}
+												aria-pressed={isMember}
+												onClick={() => toggleCommunityMembership(community.id)}
+											>
+												{isMember ? "Joined ✓" : "Join community"}
+											</button>
+											<button
+												type="button"
+												className="community-members-toggle"
+												aria-expanded={isExpanded}
+												onClick={() => setExpandedCommunity(isExpanded ? null : community.id)}
+											>
+												{isExpanded ? "Hide people" : "View people"}
+											</button>
+										</div>
+										{isExpanded && (
+											<div className="community-members-list">
+												<strong>People in this community</strong>
+												{members.map((member) => (
+													<div className="community-member" key={`${community.id}-${member.name}`}>
+														<span className="community-member-avatar">{member.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span>
+														<span><b>{member.name}</b><small>{member.department} · {member.year}</small></span>
+														{member.isYou && <em>You</em>}
+													</div>
+												))}
+											</div>
+										)}
+									</article>
+								);
+							})}
+						</div>
+					</section>
 				) : activeTab === "events" ? (
 					<section className="events-page">
 						<div className="events-heading">
