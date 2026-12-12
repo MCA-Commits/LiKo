@@ -70,15 +70,15 @@ function readDarkTheme(userId) {
 	}
 }
 
-function Profile({ user, onUserUpdated, onLogout }) {
+function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embedded = false, initialTab = "profile" }) {
 	const [profile, setProfile] = useState(() => profileFromUser(user));
 	const [editOpen, setEditOpen] = useState(false);
-	const [activeTab, setActiveTab] = useState("profile");
+	const [activeTab, setActiveTab] = useState(initialTab);
 	const [interestedEvents, setInterestedEvents] = useState([]);
 	const [joinedCommunities, setJoinedCommunities] = useState(() => readJoinedCommunities(user._id || user.username));
 	const [expandedCommunity, setExpandedCommunity] = useState(null);
 	const [discoverPeople, setDiscoverPeople] = useState([]);
-	const [discoverLoading, setDiscoverLoading] = useState(false);
+	const [discoverLoading, setDiscoverLoading] = useState(initialTab === "discover");
 	const [discoverError, setDiscoverError] = useState("");
 	const [discoverSearch, setDiscoverSearch] = useState("");
 	const [discoverFilter, setDiscoverFilter] = useState("all");
@@ -200,6 +200,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 	const updateDarkTheme = (enabled) => {
 		setDarkTheme(enabled);
+		onThemeChange(enabled);
 		try {
 			localStorage.setItem(`liko-dark-theme-${user._id || user.username}`, String(enabled));
 		} catch {
@@ -264,8 +265,9 @@ function Profile({ user, onUserUpdated, onLogout }) {
 	};
 
 	return (
-		<div className={darkTheme ? "liko-profile dark-theme" : "liko-profile"}>
+		<div className={`liko-profile${darkTheme ? " dark-theme" : ""}${embedded ? " embedded-profile" : ""}`}>
 
+			{!embedded && <>
 			{/* Sidebar */}
 			<aside className="profile-sidebar">
 				<div className="brand">
@@ -284,7 +286,13 @@ function Profile({ user, onUserUpdated, onLogout }) {
 
 				<button
 					className={activeTab === "discover" ? "nav-item active" : "nav-item"}
-					onClick={openDiscover}
+				onClick={() => {
+					if (activeTab !== "discover") {
+						setDiscoverError("");
+						setDiscoverLoading(true);
+						setActiveTab("discover");
+					}
+				}}
 				>
 					<span>♧</span> Discover People
 				</button>
@@ -327,10 +335,12 @@ function Profile({ user, onUserUpdated, onLogout }) {
 					</div>
 				</div>
 			</aside>
+			</>}
 
 			{/* Main Content */}
 			<main className="profile-main">
 
+				{!embedded && <>
 				<header className="topbar">
 					<div>
 						<p className="breadcrumb">Home / {activeTab === "profile" ? "My Profile" : activeTab === "about" ? "About LIKO" : activeTab === "events" ? "Events" : activeTab === "communities" ? "Communities" : "Settings"}</p>
@@ -342,6 +352,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						<button className="notification-btn" onClick={() => alert("You're all caught up!")}>♧</button>
 					</div>
 				</header>
+				</>}
 
 				{message && <div className="success-message">{message}</div>}
 

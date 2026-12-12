@@ -41,7 +41,7 @@ function App() {
   }
 
   return user ? (
-    <HomePage user={user} onLogout={handleLogout} />
+    <HomePage user={user} onUserUpdated={setUser} onLogout={handleLogout} />
   ) : (
     <Login onLogin={handleLogin} />
   );
