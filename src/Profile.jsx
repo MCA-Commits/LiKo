@@ -1,5 +1,30 @@
 import { useState, useRef } from "react";
 import "./Profile.css";
+
+const initialProfile = {
+	name: "Pradeep Kumar",
+	username: "pradeep_k",
+	email: "pradeep@example.com",
+	department: "MCA",
+	year: "1st Year",
+	college: "Kongu Engineering College",
+	memberId: "LIKO-2026-074",
+	bio: "Exploring technology, Linux, open source and meeting people who share similar interests. Always curious to learn something new!",
+	dob: "",
+	gender: "Prefer not to say",
+	location: "Tamil Nadu, India",
+	github: "https://github.com/hellopradeep69",
+	instagram: "",
+	linkedin: "",
+	interests: ["Programming", "Linux", "Gaming", "Music", "Technology"],
+	friends: 28,
+	communities: 5,
+	events: 8,
+	studyGroups: 3,
+};
+
+function Profile() {
+	const [profile, setProfile] = useState(initialProfile);
 import { apiRequest } from "./api.js";
 
 const profileFromUser = (user) => ({
@@ -119,6 +144,16 @@ function Profile({ user, onUserUpdated, onLogout }) {
 		}
 	};
 
+	const renderAvatar = (large = false) => (
+		<div className={`avatar ${large ? "avatar-large" : ""}`}>
+			{image ? (
+				<img src={image} alt="Profile" />
+			) : (
+				profile.name.charAt(0).toUpperCase()
+			)}
+		</div>
+	);
+
 	return (
 		<div className="liko-profile">
 
@@ -169,6 +204,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 					</button>
 
 					<div className="sidebar-user">
+						{renderAvatar()}
 						<Avatar image={image} name={profile.name} />
 						<div>
 							<strong>{profile.name}</strong>
@@ -202,6 +238,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 							<div className="hero-decoration" />
 							<div className="hero-content">
 								<div className="hero-avatar-wrapper">
+										{renderAvatar(true)}
 									<Avatar large image={image} name={profile.name} />
 									<button
 										className="avatar-edit"
@@ -447,6 +484,7 @@ function Profile({ user, onUserUpdated, onLogout }) {
 						</div>
 
 						<div className="modal-avatar">
+							{renderAvatar()}
 							<Avatar image={image} name={profile.name} />
 							<button type="button" onClick={() => fileRef.current.click()}>Change Photo</button>
 						</div>

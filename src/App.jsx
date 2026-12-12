@@ -1,3 +1,8 @@
+import Login from "./login.jsx";
+
+function App() {
+  return <Login />;
+}
 import { useEffect, useState } from "react";
 import "./App.css";
 import About from "./about";
