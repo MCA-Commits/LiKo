@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Profile from "./Profile.jsx";
 import Friends from "./Friends.jsx";
 import NewsFeed from "./NewsFeed.jsx";
@@ -11,6 +11,11 @@ function HomePage({ user, onUserUpdated, onLogout }) {
   const [activePage, setActivePage] = useState("home");
   const [friendsInitialTab, setFriendsInitialTab] = useState("friends");
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [searchData, setSearchData] = useState({ people: [], posts: [] });
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
   const [darkTheme, setDarkTheme] = useState(() => {
     try {
       return localStorage.getItem(`liko-dark-theme-${user._id || user.username}`) === "true";
@@ -21,6 +26,54 @@ function HomePage({ user, onUserUpdated, onLogout }) {
   const profilePages = ["profile", "discover", "communities", "events", "about", "settings"];
 
   const updateUnreadCount = useCallback((count) => setUnreadNotifications(count), []);
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+    if (!query) {
+      setSearchData({ people: [], posts: [] });
+      setSearchError("");
+      setSearchLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setSearchLoading(true);
+      setSearchError("");
+      Promise.all([apiRequest("/users/discover"), apiRequest("/posts")])
+        .then(([{ people }, { posts }]) => {
+          if (!cancelled) setSearchData({ people, posts });
+        })
+        .catch((error) => {
+          if (!cancelled) setSearchError(error.message || "Search could not be completed.");
+        })
+        .finally(() => {
+          if (!cancelled) setSearchLoading(false);
+        });
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
+  const searchResults = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    if (!query) return [];
+    const people = searchData.people
+      .filter((person) => `${person.name} ${person.username} ${person.department} ${person.college}`.toLocaleLowerCase().includes(query))
+      .slice(0, 5)
+      .map((person) => ({ type: "Person", title: person.name, detail: `@${person.username} · ${person.department}`, page: "discover" }));
+    const posts = searchData.posts
+      .filter((post) => `${post.text || ""} ${post.author?.name || ""} ${post.author?.username || ""}`.toLocaleLowerCase().includes(query))
+      .slice(0, 5)
+      .map((post) => ({ type: "Post", title: post.author?.name || "Community post", detail: post.text || "Shared media", page: "feed" }));
+    const communities = ["KEC Students", "Tech Community", "College Events"]
+      .filter((name) => name.toLocaleLowerCase().includes(query))
+      .map((name) => ({ type: "Community", title: name, detail: "Explore campus communities", page: "communities" }));
+    return [...people, ...posts, ...communities];
+  }, [searchData, searchQuery]);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,12 +190,42 @@ function HomePage({ user, onUserUpdated, onLogout }) {
             LIKO<span>.</span>
           </div>
 
+          <div className="search-wrap">
           <div className="search-box">
             <span>⌕</span>
             <input
               type="text"
               placeholder="Search people, posts and communities..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setSearchQuery("");
+                if (event.key === "Enter" && searchResults[0]) {
+                  setActivePage(searchResults[0].page);
+                  setSearchFocused(false);
+                }
+              }}
+              aria-label="Search people, posts and communities"
+              aria-expanded={Boolean(searchQuery.trim() && searchFocused)}
             />
+          </div>
+          {searchQuery.trim() && searchFocused && (
+            <div className="search-results" role="listbox">
+              {searchLoading ? <p className="search-status">Searching people and posts...</p>
+                : searchError ? <p className="search-status search-error" role="alert">{searchError}</p>
+                  : searchResults.length ? searchResults.map((result, index) => (
+                    <button type="button" className="search-result" role="option" key={`${result.type}-${result.title}-${index}`} onMouseDown={(event) => event.preventDefault()} onClick={() => {
+                      setActivePage(result.page);
+                      setSearchFocused(false);
+                    }}>
+                      <span className="search-result-type">{result.type}</span>
+                      <span className="search-result-copy"><strong>{result.title}</strong><small>{result.detail}</small></span>
+                    </button>
+                  )) : <p className="search-status">No matching people, posts, or communities.</p>}
+            </div>
+          )}
           </div>
 
           <div className="topbar-actions">
