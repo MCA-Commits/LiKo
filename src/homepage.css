@@ -904,6 +904,213 @@ button.menu-item {
   grid-row: span 2;
 }
 
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 0 2px;
+  border-top: 1px solid var(--border);
+}
+
+.post-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #68788d;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.post-action:hover,
+.post-action.active {
+  background: #edf3ff;
+  color: var(--blue);
+}
+
+.post-action:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.post-action-icon {
+  display: inline-grid;
+  width: 19px;
+  place-items: center;
+  color: #7d8ba0;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.comment-icon {
+  font-size: 20px;
+}
+
+.share-icon {
+  font-size: 19px;
+}
+
+.post-action.like-action.liked,
+.post-action.like-action.liked .post-action-icon {
+  color: #e34f68;
+}
+
+.post-action.like-action.liked:hover {
+  background: #fff0f2;
+}
+
+.post-action-count {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.like-animate .post-action-icon {
+  animation: like-pop .42s cubic-bezier(.2, .8, .25, 1.4);
+}
+
+@keyframes like-pop {
+  0% { transform: scale(.72); }
+  38% { transform: scale(1.5) rotate(-10deg); }
+  68% { transform: scale(.9) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.post-action-feedback {
+  margin: 2px 0 8px;
+  color: #b42318;
+  font-size: 11px;
+}
+
+.post-action-feedback.success {
+  color: #36823c;
+}
+
+.post-comments {
+  margin-top: 10px;
+  padding: 13px;
+  border-radius: 10px;
+  background: #f5f7fb;
+}
+
+.post-comments-list {
+  display: grid;
+  gap: 12px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.post-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.comment-avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.comment-body {
+  min-width: 0;
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: white;
+}
+
+.comment-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.comment-heading strong {
+  color: var(--dark);
+  font-size: 11px;
+}
+
+.comment-heading span,
+.comment-heading time {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.comment-body > p {
+  overflow-wrap: anywhere;
+  color: #526176;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.no-post-comments {
+  margin: 2px 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.post-comment-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.post-comment-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--dark);
+  font: inherit;
+  font-size: 12px;
+}
+
+.post-comment-form input:focus {
+  border-color: var(--blue);
+  outline: 2px solid rgba(52, 108, 199, .12);
+}
+
+.post-comment-form button {
+  min-width: 58px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.post-comment-form button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
 /* RIGHT PANEL */
 
 .right-panel {
@@ -1448,6 +1655,45 @@ button.menu-item {
 .app-dark .media-preview,
 .app-dark .post-media-item {
   background: #111827;
+}
+
+.app-dark .post-actions {
+  border-color: var(--border);
+}
+
+.app-dark .post-action {
+  color: #b7c2d1;
+}
+
+.app-dark .post-action:hover,
+.app-dark .post-action.active {
+  background: #263a57;
+  color: #b7d0ff;
+}
+
+.app-dark .post-action.like-action.liked,
+.app-dark .post-action.like-action.liked .post-action-icon {
+  color: #ff8294;
+}
+
+.app-dark .post-action.like-action.liked:hover {
+  background: #442a36;
+}
+
+.app-dark .post-comments {
+  background: #111827;
+}
+
+.app-dark .comment-body,
+.app-dark .post-comment-form input {
+  background: #263244;
+  border-color: var(--border);
+  color: var(--dark);
+}
+
+.app-dark .comment-heading strong,
+.app-dark .comment-body > p {
+  color: var(--dark);
 }
 
 .app-dark .liko-profile {

@@ -102,6 +102,19 @@ async function removeUploadedFiles(files) {
   }
 }
 
+function presentPost(post, viewerId) {
+  const postData = typeof post.toObject === "function" ? post.toObject() : post;
+  const likes = postData.likes || [];
+  const visiblePost = { ...postData };
+  delete visiblePost.likes;
+  return {
+    ...visiblePost,
+    likeCount: likes.length,
+    likedByMe: likes.some((userId) => String(userId?._id || userId) === String(viewerId)),
+    commentCount: (postData.comments || []).length,
+  };
+}
+
 async function authenticate(req, res, next) {
   const authorization = req.get("authorization") || "";
   const [scheme, token] = authorization.split(" ");
@@ -129,14 +142,15 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: mongoose.connection.readyState === 1 });
 });
 
-app.get("/api/posts", authenticate, async (_req, res, next) => {
+app.get("/api/posts", authenticate, async (req, res, next) => {
   try {
     const posts = await Post.find()
       .sort({ createdAt: -1 })
       .limit(100)
       .populate("author", "name username department")
+      .populate("comments.author", "name username")
       .lean();
-    return res.json({ posts });
+    return res.json({ posts: posts.map((post) => presentPost(post, req.user._id)) });
   } catch (error) {
     return next(error);
   }
@@ -163,9 +177,69 @@ app.post("/api/posts", authenticate, handlePostMediaUpload, async (req, res, nex
       })),
     });
     await post.populate("author", "name username department");
-    return res.status(201).json({ post });
+    return res.status(201).json({ post: presentPost(post, req.user._id) });
   } catch (error) {
     await removeUploadedFiles(files);
+    return next(error);
+  }
+});
+
+app.patch("/api/posts/:postId/like", authenticate, async (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.postId)) {
+    return res.status(404).json({ message: "Post not found." });
+  }
+
+  try {
+    const post = await Post.findById(req.params.postId).select("likes");
+    if (!post) return res.status(404).json({ message: "Post not found." });
+
+    const alreadyLiked = post.likes.some((userId) => String(userId) === String(req.user._id));
+    if (alreadyLiked) post.likes.pull(req.user._id);
+    else post.likes.addToSet(req.user._id);
+    await post.save();
+
+    return res.json({ liked: !alreadyLiked, likeCount: post.likes.length });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.post("/api/posts/:postId/comments", authenticate, async (req, res, next) => {
+  const text = typeof req.body.text === "string" ? req.body.text.trim() : "";
+  if (!text || text.length > 500) {
+    return res.status(400).json({ message: "Comments must contain 1 to 500 characters." });
+  }
+  if (!mongoose.isValidObjectId(req.params.postId)) {
+    return res.status(404).json({ message: "Post not found." });
+  }
+
+  try {
+    const post = await Post.findById(req.params.postId);
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    post.comments.push({ author: req.user._id, text });
+    await post.save();
+    await post.populate("comments.author", "name username");
+    const comment = post.comments[post.comments.length - 1];
+    return res.status(201).json({ comment, commentCount: post.comments.length });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.post("/api/posts/:postId/share", authenticate, async (req, res, next) => {
+  if (!mongoose.isValidObjectId(req.params.postId)) {
+    return res.status(404).json({ message: "Post not found." });
+  }
+
+  try {
+    const post = await Post.findByIdAndUpdate(
+      req.params.postId,
+      { $inc: { shareCount: 1 } },
+      { new: true, projection: { shareCount: 1 } },
+    );
+    if (!post) return res.status(404).json({ message: "Post not found." });
+    return res.json({ shareCount: post.shareCount });
+  } catch (error) {
     return next(error);
   }
 });
