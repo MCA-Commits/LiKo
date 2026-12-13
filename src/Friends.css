@@ -57,6 +57,8 @@
 .request-actions button.decline { border: 1px solid var(--friends-border); background: white; color: #69788d; }
 .request-actions button:disabled, .friend-card button:disabled { opacity: .6; cursor: wait; }
 .friend-card button.cancel-request { border: 1px solid var(--friends-border); background: white; color: #68788d; }
+.friend-card button.friend-profile-link { min-height: 31px; margin: 0 0 8px; padding: 0; background: transparent; color: #346cc7; }
+.friend-card button.friend-profile-link:hover { transform: none; background: transparent; color: #214d94; }
 .friends-inline-link { display: block; margin-top: 12px; border: 0; background: transparent; color: #346cc7; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 
 @media (max-width: 650px) {

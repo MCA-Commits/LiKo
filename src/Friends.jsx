@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "./api.js";
+import FriendProfile from "./FriendProfile.jsx";
 import "./Friends.css";
 
 const tabs = [["friends", "My friends"], ["requests", "Requests"], ["suggestions", "Suggestions"]];
@@ -15,6 +16,7 @@ export default function Friends({ initialTab = "friends" }) {
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState(initialTab);
   const [busyId, setBusyId] = useState("");
+  const [selectedProfileId, setSelectedProfileId] = useState("");
 
   const loadFriendsData = useCallback(async () => {
     const [friendResult, requestResult, discoverResult] = await Promise.all([
@@ -85,6 +87,10 @@ export default function Friends({ initialTab = "friends" }) {
       .some((value) => String(value || "").toLowerCase().includes(query)));
   }, [activeTab, friends, people, search]);
 
+  if (selectedProfileId) {
+    return <FriendProfile userId={selectedProfileId} onBack={() => setSelectedProfileId("")} />;
+  }
+
   return (
     <section className="friends-page">
       <header className="friends-heading">
@@ -114,6 +120,7 @@ export default function Friends({ initialTab = "friends" }) {
                   <span className="friend-card-avatar" aria-hidden="true">{person?.name?.charAt(0).toUpperCase() || "?"}</span>
                   <h3>{person?.name || "LIKO student"}</h3><p className="friend-card-username">@{person?.username}</p>
                   <p className="friend-card-details">{[person?.department, person?.year].filter(Boolean).join(" · ")}</p>
+                  <button type="button" className="friend-profile-link" onClick={() => setSelectedProfileId(person?._id)}>View profile</button>
                   <div className="request-actions"><button type="button" disabled={busyId === request._id} onClick={() => runAction(request._id, "accept", request._id)}>Accept</button><button type="button" className="decline" disabled={busyId === request._id} onClick={() => runAction(request._id, "decline", request._id)}>Decline</button></div>
                 </article>;
               })}</div>
@@ -128,6 +135,7 @@ export default function Friends({ initialTab = "friends" }) {
                   <span className="friend-card-avatar" aria-hidden="true">{person?.name?.charAt(0).toUpperCase() || "?"}</span>
                   <h3>{person?.name || "LIKO student"}</h3><p className="friend-card-username">@{person?.username}</p>
                   <p className="friend-card-details">Request sent · {person?.department || "LIKO student"}</p>
+                  <button type="button" className="friend-profile-link" onClick={() => setSelectedProfileId(person?._id)}>View profile</button>
                   <button type="button" className="cancel-request" disabled={busyId === request._id} onClick={() => runAction(request._id, "cancel", request._id)}>Cancel request</button>
                 </article>;
               })}</div>
@@ -147,6 +155,7 @@ export default function Friends({ initialTab = "friends" }) {
                 <h3>{person.name}</h3><p className="friend-card-username">@{person.username}</p>
                 <p className="friend-card-details">{[person.department, person.year].filter(Boolean).join(" · ") || person.college}</p>
                 <span className="friend-card-match">{person.sharedInterests?.length ? `${person.sharedInterests.length} shared ${person.sharedInterests.length === 1 ? "interest" : "interests"}` : person.sameDepartment ? "Same department" : person.sameCollege ? "Same college" : "LIKO student"}</span>
+                <button type="button" className="friend-profile-link" onClick={() => setSelectedProfileId(person._id)}>View profile</button>
                 {activeTab === "suggestions" && <button type="button" disabled={busyId === person._id} onClick={() => runAction(person._id, "send")}>{busyId === person._id ? "Sending…" : "Add friend"}<span aria-hidden="true">＋</span></button>}
               </article>
             ))}</div>

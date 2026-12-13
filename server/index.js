@@ -291,6 +291,35 @@ app.get("/api/users/friends", authenticate, async (req, res, next) => {
   }
 });
 
+app.get("/api/users/:userId/profile", authenticate, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.userId)) return res.status(400).json({ message: "That profile could not be found." });
+    const person = await User.findById(req.params.userId)
+      .select("name username department year college bio interests location github instagram linkedin discoverable")
+      .lean();
+    if (!person || String(person._id) === String(req.user._id)) {
+      return res.status(404).json({ message: "That profile could not be found." });
+    }
+    let isFriend = false;
+    if (person.discoverable === false) {
+      isFriend = Boolean(await FriendRequest.exists({
+        status: "accepted",
+        $or: [
+          { requester: req.user._id, recipient: person._id },
+          { requester: person._id, recipient: req.user._id },
+        ],
+      }));
+    }
+    if (person.discoverable === false && !isFriend) {
+      return res.status(404).json({ message: "This profile is not available." });
+    }
+    delete person.discoverable;
+    return res.json({ person });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 app.get("/api/users/friend-requests", authenticate, async (req, res, next) => {
   try {
     const [incoming, outgoing] = await Promise.all([

@@ -1,0 +1,43 @@
+.friend-profile-page { width: 100%; max-width: 1080px; margin: 0 auto; padding: 2px 0 38px; color: #243752; }
+.friend-profile-back { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 17px; padding: 8px 0; border: 0; background: transparent; color: #346cc7; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.friend-profile-back:hover { color: #214d94; }
+.friend-profile-hero { position: relative; display: flex; align-items: center; gap: 22px; overflow: hidden; padding: 30px; border: 1px solid #dce8f7; border-radius: 20px; background: linear-gradient(115deg, #eff5ff 0%, #f5fbf2 100%); }
+.friend-profile-avatar { display: grid; width: 94px; height: 94px; flex: 0 0 94px; place-items: center; border: 5px solid white; border-radius: 28px; background: linear-gradient(135deg, #d7e6ff, #d8efdf); color: #346cc7; font-size: 38px; font-weight: 800; box-shadow: 0 3px 18px #294a7718; }
+.friend-profile-identity { min-width: 0; }
+.friend-profile-label, .friend-profile-eyebrow { color: #438b45; font-size: 10px; font-weight: 800; letter-spacing: 1.15px; }
+.friend-profile-identity h1 { margin: 6px 0 3px; color: #172b49; font-family: 'Manrope', sans-serif; font-size: clamp(26px, 4vw, 36px); letter-spacing: -1px; }
+.friend-profile-username { color: #346cc7; font-size: 13px; }
+.friend-profile-meta { margin-top: 10px; color: #5f7085; font-size: 12px; line-height: 1.6; }
+.friend-profile-campus-mark { position: absolute; right: 25px; bottom: -12px; color: #346cc7; font-family: 'Manrope', sans-serif; font-size: 31px; font-weight: 800; opacity: .12; }
+.friend-profile-campus-mark span { color: #68bb50; }
+.friend-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 17px; }
+.friend-profile-card { min-width: 0; padding: 22px; border: 1px solid #e6edf5; border-radius: 16px; background: #fff; box-shadow: 0 5px 18px rgba(35, 61, 95, .035); }
+.friend-profile-card h2 { margin: 8px 0 14px; color: #172b49; font-family: 'Manrope', sans-serif; font-size: 18px; }
+.friend-profile-card>p { color: #63738a; font-size: 13px; line-height: 1.8; white-space: pre-wrap; }
+.friend-profile-about { grid-row: span 2; }
+.friend-profile-detail { display: flex; gap: 10px; align-items: center; margin-top: 22px; padding-top: 15px; border-top: 1px solid #edf1f6; }
+.friend-profile-detail>span { color: #346cc7; font-size: 19px; }
+.friend-profile-detail div { display: grid; gap: 4px; }
+.friend-profile-detail small, .friend-profile-facts dt { color: #8793a5; font-size: 10px; }
+.friend-profile-detail strong, .friend-profile-facts dd { color: #34445d; font-size: 12px; font-weight: 700; }
+.friend-profile-facts { display: grid; gap: 13px; }
+.friend-profile-facts>div { display: grid; gap: 4px; }
+.friend-profile-interests { display: flex; flex-wrap: wrap; gap: 7px; }
+.friend-profile-interests span { padding: 7px 10px; border-radius: 999px; background: #edf3ff; color: #346cc7; font-size: 11px; font-weight: 700; }
+.friend-profile-card .friend-profile-muted { color: #8793a5; font-size: 12px; }
+.friend-profile-socials { display: flex; flex-wrap: wrap; gap: 8px; }
+.friend-profile-socials a { display: inline-flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #e6edf5; border-radius: 9px; color: #346cc7; font-size: 11px; font-weight: 700; text-decoration: none; }
+.friend-profile-socials a:hover { background: #edf3ff; }
+.friend-profile-state { display: grid; min-height: 200px; place-items: center; padding: 25px; color: #718096; text-align: center; }
+.friend-profile-state button { margin-top: 14px; padding: 9px 12px; border: 0; border-radius: 8px; background: #346cc7; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+.friend-profile-error { color: #b54747; }
+
+@media (max-width: 650px) {
+	.friend-profile-hero { align-items: flex-start; gap: 15px; padding: 21px 17px; }
+	.friend-profile-avatar { width: 68px; height: 68px; flex-basis: 68px; border-radius: 21px; font-size: 27px; }
+	.friend-profile-meta { max-width: 260px; }
+	.friend-profile-campus-mark { right: 16px; font-size: 22px; }
+	.friend-profile-grid { grid-template-columns: 1fr; }
+	.friend-profile-about { grid-row: auto; }
+	.friend-profile-card { padding: 18px; }
+}
