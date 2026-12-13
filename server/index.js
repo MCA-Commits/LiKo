@@ -11,6 +11,7 @@ import multer from "multer";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import CommunityMembership from "./models/CommunityMembership.js";
 import Post from "./models/Post.js";
 import FriendRequest from "./models/FriendRequest.js";
 import Notification from "./models/Notification.js";
@@ -140,6 +141,69 @@ async function authenticate(req, res, next) {
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: mongoose.connection.readyState === 1 });
+});
+
+app.get("/api/communities/memberships", authenticate, async (req, res, next) => {
+  try {
+    const memberships = await CommunityMembership.find({ user: req.user._id })
+      .select("communityId communityName createdAt")
+      .sort({ createdAt: -1 })
+      .lean();
+    return res.json({ memberships });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.post("/api/communities/:communityId/join", authenticate, async (req, res, next) => {
+  const communityId = String(req.params.communityId || "").toLowerCase();
+  if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(communityId)) {
+    return res.status(400).json({ message: "Choose a valid community." });
+  }
+
+  const body = req.body || {};
+  const textFields = ["communityName", "name", "department", "year", "course", "reason"];
+  if (!textFields.every((field) => typeof body[field] === "string" && body[field].trim())) {
+    return res.status(400).json({ message: "Complete every field before joining." });
+  }
+  const age = Number(body.age);
+  if (!Number.isInteger(age) || age < 13 || age > 100) {
+    return res.status(400).json({ message: "Enter a valid age." });
+  }
+  const reason = body.reason.trim();
+  const reasonLines = reason.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  if (reason.length > 500 || reasonLines.length < 2 || reasonLines.length > 3) {
+    return res.status(400).json({ message: "Explain why you want to join in 2 or 3 lines." });
+  }
+
+  try {
+    const membership = await CommunityMembership.create({
+      user: req.user._id,
+      communityId,
+      communityName: body.communityName.trim(),
+      name: body.name.trim(),
+      department: body.department.trim(),
+      year: body.year.trim(),
+      course: body.course.trim(),
+      age,
+      reason,
+    });
+    return res.status(201).json({
+      membership: {
+        communityId: membership.communityId,
+        communityName: membership.communityName,
+        joinedAt: membership.createdAt,
+      },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({ message: "You already joined this community." });
+    }
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ message: "Check the information in your join form and try again." });
+    }
+    return next(error);
+  }
 });
 
 app.get("/api/posts", authenticate, async (req, res, next) => {

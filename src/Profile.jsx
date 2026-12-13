@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import "./Profile.css";
 import About from "./about.jsx";
 import DiscoverPeople from "./DiscoverPeople.jsx";
@@ -54,15 +54,6 @@ const collegeCommunities = [
 	{ id: "women-in-tech", name: "Women in Tech", category: "Technology", icon: "✧", color: "#5578df", description: "Connect, mentor, and celebrate women building technology.", members: [{ name: "Pooja N", department: "Information Technology", year: "3rd Year" }, { name: "Sneha R", department: "Computer Science", year: "2nd Year" }, { name: "Divya K", department: "Artificial Intelligence", year: "4th Year" }] },
 ];
 
-function readJoinedCommunities(userId) {
-	try {
-		const saved = JSON.parse(localStorage.getItem(`liko-joined-communities-${userId}`) || "[]");
-		return Array.isArray(saved) ? saved : [];
-	} catch {
-		return [];
-	}
-}
-
 function readDarkTheme(userId) {
 	try {
 		return localStorage.getItem(`liko-dark-theme-${userId}`) === "true";
@@ -76,8 +67,12 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 	const [editOpen, setEditOpen] = useState(false);
 	const [activeTab, setActiveTab] = useState(initialTab);
 	const [interestedEvents, setInterestedEvents] = useState([]);
-	const [joinedCommunities, setJoinedCommunities] = useState(() => readJoinedCommunities(user._id || user.username));
+	const [joinedCommunities, setJoinedCommunities] = useState([]);
 	const [expandedCommunity, setExpandedCommunity] = useState(null);
+	const [communityJoinTarget, setCommunityJoinTarget] = useState(null);
+	const [communityJoinForm, setCommunityJoinForm] = useState({ name: "", department: "", year: "", course: "", age: "", reason: "" });
+	const [communityJoinError, setCommunityJoinError] = useState("");
+	const [isSubmittingCommunityJoin, setIsSubmittingCommunityJoin] = useState(false);
 	const [image, setImage] = useState(null);
 	const [newInterest, setNewInterest] = useState("");
 	const [message, setMessage] = useState("");
@@ -88,6 +83,20 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 	const [darkTheme, setDarkTheme] = useState(() => readDarkTheme(user._id || user.username));
 
 	const fileRef = useRef(null);
+
+	useEffect(() => {
+		let cancelled = false;
+		apiRequest("/communities/memberships")
+			.then(({ memberships }) => {
+				if (!cancelled) {
+					setJoinedCommunities((current) => [...new Set([...current, ...memberships.map((membership) => membership.communityId)])]);
+				}
+			})
+			.catch((error) => {
+				if (!cancelled) setMessage(error.message || "Could not load your communities.");
+			});
+		return () => { cancelled = true; };
+	}, [user._id]);
 
 	const openDiscover = () => {
 		setActiveTab("discover");
@@ -152,15 +161,46 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 			: [...current, eventId]);
 	};
 
-	const toggleCommunityMembership = (communityId) => {
-		const updated = joinedCommunities.includes(communityId)
-			? joinedCommunities.filter((id) => id !== communityId)
-			: [...joinedCommunities, communityId];
-		setJoinedCommunities(updated);
+	const openCommunityJoinForm = (community) => {
+		setCommunityJoinTarget(community);
+		setCommunityJoinForm({
+			name: profile.name,
+			department: profile.department,
+			year: profile.year,
+			course: "",
+			age: "",
+			reason: "",
+		});
+		setCommunityJoinError("");
+	};
+
+	const submitCommunityJoin = async (event) => {
+		event.preventDefault();
+		if (!communityJoinTarget) return;
+		const reasonLines = communityJoinForm.reason.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+		if (reasonLines.length < 2 || reasonLines.length > 3) {
+			setCommunityJoinError("Please explain why you want to join in 2 or 3 lines.");
+			return;
+		}
+
+		setIsSubmittingCommunityJoin(true);
+		setCommunityJoinError("");
 		try {
-			localStorage.setItem(`liko-joined-communities-${user._id || user.username}`, JSON.stringify(updated));
-		} catch {
-			setMessage("Your membership could not be saved in this browser.");
+			await apiRequest(`/communities/${communityJoinTarget.id}/join`, {
+				method: "POST",
+				body: JSON.stringify({
+					communityName: communityJoinTarget.name,
+					...communityJoinForm,
+					age: Number(communityJoinForm.age),
+				}),
+			});
+			setJoinedCommunities((current) => current.includes(communityJoinTarget.id) ? current : [...current, communityJoinTarget.id]);
+			setMessage(`You joined ${communityJoinTarget.name}.`);
+			setCommunityJoinTarget(null);
+		} catch (error) {
+			setCommunityJoinError(error.message || "Could not join this community. Please try again.");
+		} finally {
+			setIsSubmittingCommunityJoin(false);
 		}
 	};
 
@@ -537,9 +577,11 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 										<p className="community-member-count">♧ {members.length} members</p>
 										<div className="community-card-actions">
 											<button
+											type="button"
 												className={isMember ? "community-join joined" : "community-join"}
 												aria-pressed={isMember}
-												onClick={() => toggleCommunityMembership(community.id)}
+											disabled={isMember}
+											onClick={() => openCommunityJoinForm(community)}
 											>
 												{isMember ? "Joined ✓" : "Join community"}
 											</button>
@@ -742,6 +784,46 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 							</button>
 						</div>
 					</form>
+				</div>
+			)}
+
+			{communityJoinTarget && (
+				<div
+					className="community-join-overlay"
+					role="presentation"
+					onMouseDown={(event) => {
+						if (event.target === event.currentTarget && !isSubmittingCommunityJoin) setCommunityJoinTarget(null);
+					}}
+					onKeyDown={(event) => {
+						if (event.key === "Escape" && !isSubmittingCommunityJoin) setCommunityJoinTarget(null);
+					}}
+				>
+					<section className="community-join-modal" role="dialog" aria-modal="true" aria-labelledby="community-join-title">
+						<header className="community-join-header">
+							<div>
+								<span>COMMUNITY MEMBERSHIP</span>
+								<h2 id="community-join-title">Join {communityJoinTarget.name}</h2>
+								<p>Tell the community a little about yourself before joining.</p>
+							</div>
+							<button type="button" className="community-join-close" onClick={() => setCommunityJoinTarget(null)} disabled={isSubmittingCommunityJoin} aria-label="Close join form">×</button>
+						</header>
+						<form className="community-join-form" onSubmit={submitCommunityJoin}>
+							<div className="community-join-fields">
+								<label><span>Name</span><input required maxLength={100} autoComplete="name" value={communityJoinForm.name} onChange={(event) => setCommunityJoinForm((current) => ({ ...current, name: event.target.value }))} /></label>
+								<label><span>Department</span><input required maxLength={80} value={communityJoinForm.department} onChange={(event) => setCommunityJoinForm((current) => ({ ...current, department: event.target.value }))} /></label>
+								<label><span>Year</span><input required maxLength={40} value={communityJoinForm.year} onChange={(event) => setCommunityJoinForm((current) => ({ ...current, year: event.target.value }))} /></label>
+								<label><span>Course</span><input required maxLength={100} placeholder="e.g. B.E. Computer Science" value={communityJoinForm.course} onChange={(event) => setCommunityJoinForm((current) => ({ ...current, course: event.target.value }))} /></label>
+								<label><span>Age</span><input required type="number" min="13" max="100" value={communityJoinForm.age} onChange={(event) => setCommunityJoinForm((current) => ({ ...current, age: event.target.value }))} /></label>
+							</div>
+							<label className="community-join-reason"><span>Why do you want to join?</span><textarea required rows={3} maxLength={500} placeholder="Write 2 or 3 short lines. Press Enter between each line." value={communityJoinForm.reason} onChange={(event) => setCommunityJoinForm((current) => ({ ...current, reason: event.target.value }))} /></label>
+							<p className="community-join-help">Use 2 or 3 lines to tell us what interests you about this community.</p>
+							{communityJoinError && <p className="community-join-error" role="alert">{communityJoinError}</p>}
+							<div className="community-join-actions">
+								<button type="button" className="community-join-cancel" onClick={() => setCommunityJoinTarget(null)} disabled={isSubmittingCommunityJoin}>Cancel</button>
+								<button type="submit" className="community-join-submit" disabled={isSubmittingCommunityJoin}>{isSubmittingCommunityJoin ? "Joining..." : "Submit and join"}</button>
+							</div>
+						</form>
+					</section>
 				</div>
 			)}
 
