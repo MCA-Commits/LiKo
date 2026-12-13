@@ -1136,6 +1136,18 @@ button.menu-item {
   color-scheme: dark;
 }
 
+.liko-app {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--dark);
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.app-dark .main-area,
+.app-dark .dashboard-content {
+  background: var(--background);
+}
+
 .app-dark .sidebar,
 .app-dark .topbar,
 .app-dark .panel-card,
@@ -1188,6 +1200,264 @@ button.menu-item {
 .app-dark .menu-item.active {
   background: #263a57;
   color: #a8c9ff;
+}
+
+.app-dark .section-header h2,
+.app-dark .section-header p,
+.app-dark .section-header .filter-button,
+.app-dark .feed-message,
+.app-dark .friend-info strong,
+.app-dark .community-item strong {
+  color: var(--dark);
+}
+
+.app-dark .section-header p,
+.app-dark .feed-message,
+.app-dark .post-user small,
+.app-dark .post-stats,
+.app-dark .friend-info small,
+.app-dark .community-item small,
+.app-dark .right-footer a,
+.app-dark .right-footer p {
+  color: var(--muted);
+}
+
+.app-dark .filter-button,
+.app-dark .feed-message,
+.app-dark .empty-feature-page,
+.app-dark .composer-dialog {
+  background: var(--white);
+  border-color: var(--border);
+  color: var(--dark);
+}
+
+.app-dark .search-box input,
+.app-dark .create-post textarea,
+.app-dark .people-search input,
+.app-dark .friends-search input,
+.app-dark .composer-dialog-header h3 {
+  color: var(--dark);
+}
+
+.app-dark .search-box,
+.app-dark .create-post textarea,
+.app-dark .people-controls,
+.app-dark .people-search,
+.app-dark .friends-total,
+.app-dark .friends-search,
+.app-dark .friend-card,
+.app-dark .friends-message,
+.app-dark .notification-item,
+.app-dark .notifications-empty,
+.app-dark .friend-profile-card,
+.app-dark .friend-profile-state {
+  background: var(--white);
+  border-color: var(--border);
+  color: var(--dark);
+}
+
+.app-dark .create-post textarea,
+.app-dark .people-search input,
+.app-dark .friends-search input {
+  background: transparent;
+}
+
+.app-dark .people-page {
+  --people-ink: #e3eaf4;
+  --people-muted: #a6b3c5;
+  --people-border: #344154;
+}
+
+.app-dark .people-count,
+.app-dark .people-controls,
+.app-dark .person-card,
+.app-dark .people-empty {
+  background: var(--white);
+  border-color: var(--border);
+  color: var(--dark);
+}
+
+.app-dark .people-filters button,
+.app-dark .person-no-interests {
+  background: #263244;
+  color: #c5d0df;
+}
+
+.app-dark .people-filters button.selected {
+  background: var(--blue);
+  color: white;
+}
+
+.app-dark .person-match,
+.app-dark .friend-card-match {
+  background: #1b382f;
+  color: #b5e3a8;
+}
+
+.app-dark .person-interests span {
+  background: #263a57;
+  color: #b7d0ff;
+}
+
+.app-dark .friends-page {
+  --friends-ink: #e3eaf4;
+  --friends-muted: #a6b3c5;
+  --friends-border: #344154;
+}
+
+.app-dark .friends-empty-card {
+  background: linear-gradient(110deg, #202f46, #20372f);
+  border-color: var(--border);
+}
+
+.app-dark .friends-empty-icon,
+.app-dark .friends-tabs button.active,
+.app-dark .friends-tabs button:hover {
+  background: #263a57;
+  color: #b7d0ff;
+}
+
+.app-dark .friends-tabs,
+.app-dark .friends-search,
+.app-dark .request-actions button.decline,
+.app-dark .friend-card button.cancel-request {
+  border-color: var(--border);
+}
+
+.app-dark .friend-card button.cancel-request,
+.app-dark .request-actions button.decline {
+  background: #263244;
+  color: #c5d0df;
+}
+
+.app-dark .friend-profile-page {
+  color: var(--dark);
+}
+
+.app-dark .friend-profile-hero {
+  background: linear-gradient(115deg, #202f46, #20372f);
+  border-color: var(--border);
+}
+
+.app-dark .friend-profile-identity h1,
+.app-dark .friend-profile-card h2,
+.app-dark .friend-profile-detail strong,
+.app-dark .friend-profile-facts dd {
+  color: var(--dark);
+}
+
+.app-dark .friend-profile-muted,
+.app-dark .friend-profile-meta,
+.app-dark .friend-profile-facts dt {
+  color: var(--muted);
+}
+
+.app-dark .friend-profile-detail small,
+.app-dark .friend-profile-card p {
+  color: var(--muted);
+}
+
+.app-dark .friend-profile-interests span,
+.app-dark .friend-profile-socials a {
+  background: #263a57;
+  border-color: var(--border);
+  color: #b7d0ff;
+}
+
+.app-dark .notifications-page {
+  --notifications-ink: #e3eaf4;
+  --notifications-muted: #a6b3c5;
+  --notifications-border: #344154;
+}
+
+.app-dark .notifications-heading h1 {
+  color: var(--dark);
+}
+
+.app-dark .notifications-eyebrow {
+  color: #8ab4ff;
+}
+
+.app-dark .notification-item.unread {
+  background: #202f46;
+}
+
+.app-dark .notification-icon {
+  background: #263a57;
+  color: #b7d0ff;
+}
+
+.app-dark .notification-copy strong,
+.app-dark .notifications-empty h2 {
+  color: var(--dark);
+}
+
+.app-dark .notification-copy small,
+.app-dark .notifications-heading p,
+.app-dark .notifications-empty p {
+  color: var(--muted);
+}
+
+.app-dark .notifications-heading > button {
+  background: var(--white);
+  border-color: var(--border);
+  color: #a8c9ff;
+}
+
+.app-dark .notifications-heading > button:hover {
+  background: #263a57;
+}
+
+.app-dark .composer-dialog-header p,
+.app-dark .composer-submit > span,
+.app-dark .post-options > span {
+  color: var(--muted);
+}
+
+.app-dark .composer-close-button,
+.app-dark .emoji-picker button:hover {
+  background: #263244;
+  color: var(--dark);
+}
+
+.app-dark .composer-dialog .create-post {
+  background: var(--white);
+}
+
+.app-dark .post-button,
+.app-dark .open-composer-button {
+  color: white;
+}
+
+.app-dark .post-content,
+.app-dark .post-user strong,
+.app-dark .panel-heading h3,
+.app-dark .friend-info strong,
+.app-dark .community-item strong,
+.app-dark .empty-feature-page h1 {
+  color: var(--dark);
+}
+
+.app-dark .post-card,
+.app-dark .panel-card,
+.app-dark .create-post,
+.app-dark .empty-feature-page {
+  box-shadow: 0 5px 24px rgba(0, 0, 0, .16);
+}
+
+.app-dark .media-preview,
+.app-dark .post-media-item {
+  background: #111827;
+}
+
+.app-dark .liko-profile {
+  background: transparent;
+}
+
+@media (max-width: 760px) {
+  .app-dark .friends-empty-card {
+    background: linear-gradient(110deg, #202f46, #20372f);
+  }
 }
 
 /* RESPONSIVE */
