@@ -310,6 +310,27 @@ button.menu-item {
   font-size: 19px;
 }
 
+.notification-top-icon {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: grid;
+  min-width: 17px;
+  height: 17px;
+  place-items: center;
+  padding: 0 4px;
+  border: 2px solid white;
+  border-radius: 99px;
+  background: #e54f65;
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+}
+
 .top-icon:hover {
   background: #e7efff;
 }

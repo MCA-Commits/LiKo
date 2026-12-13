@@ -1,0 +1,28 @@
+.notifications-page { width: 100%; max-width: 920px; margin: 0 auto; padding: 4px 0 36px; }
+.notifications-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.notifications-eyebrow { color: #346cc7; font-size: 11px; font-weight: 800; letter-spacing: 1.3px; }
+.notifications-heading h1 { margin: 8px 0 6px; color: #172b49; font-family: 'Manrope', sans-serif; font-size: clamp(28px, 3vw, 36px); letter-spacing: -1px; }
+.notifications-heading p { color: #718096; font-size: 13px; }
+.notifications-heading>button { padding: 10px 13px; border: 1px solid #e6edf5; border-radius: 9px; background: white; color: #346cc7; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.notifications-heading>button:hover { background: #edf3ff; }
+.notifications-list { display: grid; gap: 10px; }
+.notification-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; align-items: center; gap: 13px; width: 100%; padding: 16px; border: 1px solid #e6edf5; border-radius: 14px; background: white; text-align: left; cursor: pointer; transition: border-color .18s, box-shadow .18s; }
+.notification-item:hover { border-color: #bfd2f0; box-shadow: 0 6px 20px rgba(35, 61, 95, .06); }
+.notification-item.unread { background: #f8faff; border-color: #d7e4f8; }
+.notification-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 13px; background: #edf3ff; color: #346cc7; font-size: 19px; }
+.notification-copy { display: grid; gap: 6px; min-width: 0; }
+.notification-copy strong { color: #243752; font-size: 13px; font-weight: 700; }
+.notification-copy small { color: #8793a5; font-size: 11px; }
+.notification-unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #346cc7; }
+.notification-action { color: #346cc7; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.notifications-empty { display: grid; min-height: 230px; justify-items: center; align-content: center; padding: 26px; border: 1px dashed #d7e1ed; border-radius: 15px; background: rgba(255,255,255,.75); text-align: center; }
+.notifications-empty>span { margin-bottom: 12px; color: #346cc7; font-size: 30px; }
+.notifications-empty h2 { color: #172b49; font-family: 'Manrope', sans-serif; font-size: 18px; }
+.notifications-empty p { margin-top: 7px; color: #718096; font-size: 12px; }
+.notifications-error { margin-bottom: 14px; color: #b54747; font-size: 13px; }
+
+@media (max-width: 620px) {
+	.notifications-heading { align-items: flex-start; flex-direction: column; }
+	.notification-item { grid-template-columns: 42px minmax(0, 1fr) auto; padding: 13px; }
+	.notification-action { grid-column: 2 / -1; }
+}

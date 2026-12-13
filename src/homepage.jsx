@@ -1,12 +1,16 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Profile from "./Profile.jsx";
 import Friends from "./Friends.jsx";
 import NewsFeed from "./NewsFeed.jsx";
+import Notifications from "./Notifications.jsx";
+import { apiRequest } from "./api.js";
 import "./homepage.css";
 import likoLogo from "./assets/liko-logo.png";
 
 function HomePage({ user, onUserUpdated, onLogout }) {
   const [activePage, setActivePage] = useState("home");
+  const [friendsInitialTab, setFriendsInitialTab] = useState("friends");
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [darkTheme, setDarkTheme] = useState(() => {
     try {
       return localStorage.getItem(`liko-dark-theme-${user._id || user.username}`) === "true";
@@ -15,6 +19,28 @@ function HomePage({ user, onUserUpdated, onLogout }) {
     }
   });
   const profilePages = ["profile", "discover", "communities", "events", "about", "settings"];
+
+  const updateUnreadCount = useCallback((count) => setUnreadNotifications(count), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const refreshUnreadCount = () => apiRequest("/notifications")
+      .then(({ unreadCount }) => {
+        if (!cancelled) setUnreadNotifications(unreadCount);
+      })
+      .catch(() => {});
+    refreshUnreadCount();
+    const refreshTimer = window.setInterval(refreshUnreadCount, 30000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(refreshTimer);
+    };
+  }, []);
+
+  const openFriends = useCallback((tab = "friends") => {
+    setFriendsInitialTab(tab);
+    setActivePage("friends");
+  }, []);
   return (
     <div className={darkTheme ? "liko-app app-dark" : "liko-app"}>
       {/* LEFT SIDEBAR */}
@@ -45,7 +71,7 @@ function HomePage({ user, onUserUpdated, onLogout }) {
             <span>✉</span> Messages
             <span className="menu-count">3</span>
           </button>
-          <button type="button" onClick={() => setActivePage("friends")} className={activePage === "friends" ? "menu-item active" : "menu-item"}>
+          <button type="button" onClick={() => openFriends("friends")} className={activePage === "friends" ? "menu-item active" : "menu-item"}>
             <span>♧</span> Friends
           </button>
           <button type="button" onClick={() => setActivePage("communities")} className={activePage === "communities" ? "menu-item active" : "menu-item"}>
@@ -56,6 +82,7 @@ function HomePage({ user, onUserUpdated, onLogout }) {
           </button>
           <button type="button" onClick={() => setActivePage("notifications")} className={activePage === "notifications" ? "menu-item active" : "menu-item"}>
             <span>♧</span> Notifications
+            {unreadNotifications > 0 && <span className="menu-count">{unreadNotifications}</span>}
           </button>
         </nav>
 
@@ -78,7 +105,7 @@ function HomePage({ user, onUserUpdated, onLogout }) {
             <div className="promo-heart">♥</div>
             <h3>Stay Connected!</h3>
             <p>Make new friends and create beautiful memories.</p>
-            <button type="button" onClick={() => setActivePage("friends")}>Explore Friends →</button>
+            <button type="button" onClick={() => openFriends("friends")}>Explore Friends →</button>
           </div>
 
           <div className="sidebar-user">
@@ -119,8 +146,9 @@ function HomePage({ user, onUserUpdated, onLogout }) {
           </div>
 
           <div className="topbar-actions">
-            <button className="top-icon" aria-label="Notifications" onClick={() => setActivePage("notifications")}>
+            <button className="top-icon notification-top-icon" aria-label={`Notifications${unreadNotifications ? `, ${unreadNotifications} unread` : ""}`} onClick={() => setActivePage("notifications")}>
               ♧
+              {unreadNotifications > 0 && <span className="notification-badge">{unreadNotifications > 99 ? "99+" : unreadNotifications}</span>}
             </button>
             <button className="top-icon" aria-label="Messages" onClick={() => setActivePage("messages")}>
               ✉
@@ -143,14 +171,16 @@ function HomePage({ user, onUserUpdated, onLogout }) {
               initialTab={activePage}
             />
           ) : activePage === "friends" ? (
-            <Friends onDiscover={() => setActivePage("discover")} />
+            <Friends key={friendsInitialTab} initialTab={friendsInitialTab} />
           ) : activePage === "feed" ? (
             <NewsFeed user={user} standalone />
-          ) : activePage === "messages" || activePage === "notifications" ? (
+          ) : activePage === "notifications" ? (
+            <Notifications onUnreadCountChange={updateUnreadCount} onOpenFriends={openFriends} />
+          ) : activePage === "messages" ? (
             <section className="empty-feature-page">
-              <span>{activePage === "messages" ? "✉" : "♧"}</span>
-              <h1>{activePage === "messages" ? "Messages" : "Notifications"}</h1>
-              <p>{activePage === "messages" ? "Your campus conversations will appear here." : "You’re all caught up. New campus updates will appear here."}</p>
+              <span>✉</span>
+              <h1>Messages</h1>
+              <p>Your campus conversations will appear here.</p>
               <button type="button" onClick={() => setActivePage("home")}>Back to Home</button>
             </section>
           ) : (
@@ -216,12 +246,12 @@ function HomePage({ user, onUserUpdated, onLogout }) {
               <div className="panel-card" id="friends">
                 <div className="panel-heading">
                   <h3>Friends</h3>
-                  <button type="button" onClick={() => setActivePage("friends")}>See all</button>
+                  <button type="button" onClick={() => openFriends("friends")}>See all</button>
                 </div>
 
                 <div className="friends-panel-empty">
                   <p>Your campus circle is waiting to grow.</p>
-                  <button type="button" onClick={() => setActivePage("friends")}>Find students →</button>
+                  <button type="button" onClick={() => openFriends("suggestions")}>Find students →</button>
                 </div>
               </div>
 

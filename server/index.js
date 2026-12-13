@@ -12,6 +12,8 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import Post from "./models/Post.js";
+import FriendRequest from "./models/FriendRequest.js";
+import Notification from "./models/Notification.js";
 import User from "./models/User.js";
 
 const app = express();
@@ -268,6 +270,141 @@ app.get("/api/users/discover", authenticate, async (req, res, next) => {
 
     matches.sort((a, b) => b.matchScore - a.matchScore || a.name.localeCompare(b.name));
     return res.json({ people: matches });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.get("/api/users/friends", authenticate, async (req, res, next) => {
+  try {
+    const relationships = await FriendRequest.find({
+      status: "accepted",
+      $or: [{ requester: req.user._id }, { recipient: req.user._id }],
+    }).populate("requester recipient", "name username department year college bio interests").sort({ updatedAt: -1 }).lean();
+    const friends = relationships.map((relationship) => ({
+      ...((String(relationship.requester._id) === String(req.user._id)) ? relationship.recipient : relationship.requester),
+      friendshipId: String(relationship._id),
+    }));
+    return res.json({ friends });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.get("/api/users/friend-requests", authenticate, async (req, res, next) => {
+  try {
+    const [incoming, outgoing] = await Promise.all([
+      FriendRequest.find({ recipient: req.user._id, status: "pending" }).populate("requester", "name username department year college").sort({ createdAt: -1 }).lean(),
+      FriendRequest.find({ requester: req.user._id, status: "pending" }).populate("recipient", "name username department year college").sort({ createdAt: -1 }).lean(),
+    ]);
+    return res.json({ incoming, outgoing });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.post("/api/users/:userId/friend-request", authenticate, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.userId)) return res.status(400).json({ message: "That student could not be found." });
+    const recipient = await User.findById(req.params.userId);
+    if (!recipient || String(recipient._id) === String(req.user._id) || recipient.discoverable === false) {
+      return res.status(404).json({ message: "That student is not available for a friend request." });
+    }
+    const existing = await FriendRequest.findOne({
+      $or: [
+        { requester: req.user._id, recipient: recipient._id },
+        { requester: recipient._id, recipient: req.user._id },
+      ],
+    });
+    if (existing?.status === "accepted") return res.status(409).json({ message: "You are already friends." });
+    if (existing?.status === "pending") {
+      return res.status(409).json({ message: String(existing.requester) === String(req.user._id) ? "Friend request already sent." : "This student has already sent you a request. Check your requests." });
+    }
+
+    let request;
+    if (existing) {
+      existing.requester = req.user._id;
+      existing.recipient = recipient._id;
+      existing.status = "pending";
+      request = await existing.save();
+    } else {
+      request = await FriendRequest.create({ requester: req.user._id, recipient: recipient._id });
+    }
+    await Notification.create({ recipient: recipient._id, actor: req.user._id, type: "friend_request", friendRequest: request._id });
+    return res.status(201).json({ message: "Friend request sent.", request });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.patch("/api/users/friend-requests/:requestId", authenticate, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.requestId)) return res.status(400).json({ message: "That friend request could not be found." });
+    const { action } = req.body;
+    if (!["accept", "decline"].includes(action)) return res.status(400).json({ message: "Choose whether to accept or decline the request." });
+    const request = await FriendRequest.findOne({ _id: req.params.requestId, recipient: req.user._id, status: "pending" }).populate("requester", "name username");
+    if (!request) return res.status(404).json({ message: "This request is no longer available." });
+    request.status = action === "accept" ? "accepted" : "declined";
+    await request.save();
+    await Notification.updateMany({ friendRequest: request._id, recipient: req.user._id }, { $set: { readAt: new Date() } });
+    if (action === "accept") {
+      await Notification.create({ recipient: request.requester._id, actor: req.user._id, type: "friend_accepted", friendRequest: request._id });
+    }
+    return res.json({ message: action === "accept" ? "Friend request accepted." : "Friend request declined." });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.delete("/api/users/friend-requests/:requestId", authenticate, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.requestId)) return res.status(400).json({ message: "That friend request could not be found." });
+    const request = await FriendRequest.findOneAndUpdate(
+      { _id: req.params.requestId, requester: req.user._id, status: "pending" },
+      { $set: { status: "cancelled" } },
+      { new: true },
+    );
+    if (!request) return res.status(404).json({ message: "This outgoing request is no longer available." });
+    await Notification.deleteMany({ friendRequest: request._id, type: "friend_request" });
+    return res.json({ message: "Friend request cancelled." });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.get("/api/notifications", authenticate, async (req, res, next) => {
+  try {
+    const notifications = await Notification.find({ recipient: req.user._id })
+      .populate("actor", "name username")
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    const unreadCount = await Notification.countDocuments({ recipient: req.user._id, readAt: null });
+    return res.json({ notifications, unreadCount });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.patch("/api/notifications/read", authenticate, async (req, res, next) => {
+  try {
+    await Notification.updateMany({ recipient: req.user._id, readAt: null }, { $set: { readAt: new Date() } });
+    return res.json({ message: "Notifications marked as read." });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+app.patch("/api/notifications/:notificationId/read", authenticate, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.notificationId)) return res.status(400).json({ message: "That notification could not be found." });
+    const notification = await Notification.findOneAndUpdate(
+      { _id: req.params.notificationId, recipient: req.user._id, readAt: null },
+      { $set: { readAt: new Date() } },
+      { new: true },
+    );
+    if (!notification) return res.status(404).json({ message: "This notification is already read or no longer available." });
+    return res.json({ message: "Notification marked as read." });
   } catch (error) {
     return next(error);
   }

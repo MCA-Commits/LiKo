@@ -44,6 +44,20 @@
 .friend-card button:hover { background: #dce9ff; }
 .friends-message { display: grid; min-height: 150px; place-items: center; padding: 25px; border: 1px dashed #d7e1ed; border-radius: 15px; background: rgba(255,255,255,.72); color: var(--friends-muted); font-size: 13px; text-align: center; }
 .friends-error { color: #b54747; }
+.friends-tabs { display: flex; gap: 7px; margin-bottom: 22px; padding-bottom: 11px; border-bottom: 1px solid var(--friends-border); }
+.friends-tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 13px; border: 0; border-radius: 9px; background: transparent; color: #65758b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.friends-tabs button:hover, .friends-tabs button.active { background: #edf3ff; color: #346cc7; }
+.friends-tab-count { display: grid; min-width: 19px; height: 19px; place-items: center; padding: 0 5px; border-radius: 99px; background: #346cc7; color: white; font-size: 10px; }
+.friends-feedback { margin: 0 0 13px; color: #36823c; font-size: 12px; font-weight: 700; }
+.friends-feedback.friends-error { color: #b54747; }
+.requests-layout { display: grid; gap: 26px; }
+.request-group { min-width: 0; }
+.request-actions { display: flex; gap: 8px; width: 100%; margin-top: auto; }
+.request-actions button { flex: 1; min-height: 37px; margin-top: 12px; border: 0; border-radius: 8px; background: #346cc7; color: white; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.request-actions button.decline { border: 1px solid var(--friends-border); background: white; color: #69788d; }
+.request-actions button:disabled, .friend-card button:disabled { opacity: .6; cursor: wait; }
+.friend-card button.cancel-request { border: 1px solid var(--friends-border); background: white; color: #68788d; }
+.friends-inline-link { display: block; margin-top: 12px; border: 0; background: transparent; color: #346cc7; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 
 @media (max-width: 650px) {
 	.friends-heading { align-items: flex-start; }
