@@ -1,0 +1,199 @@
+import { useEffect, useRef, useState } from "react";
+import { apiRequest } from "./api.js";
+
+const maxPostMediaFiles = 4;
+const maxPostMediaBytes = 10 * 1024 * 1024;
+const acceptedMediaTypes = ["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/webm", "video/quicktime"];
+const postEmojis = ["😀", "😂", "🥰", "🎉", "💙", "🙌", "🔥", "🎓", "📸"];
+
+function formatPostDate(dateValue) {
+  const date = new Date(dateValue);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+export default function NewsFeed({ user, standalone = false }) {
+  const [posts, setPosts] = useState([]);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(true);
+  const [postsError, setPostsError] = useState("");
+  const [postText, setPostText] = useState("");
+  const [selectedMedia, setSelectedMedia] = useState([]);
+  const [postError, setPostError] = useState("");
+  const [isSubmittingPost, setIsSubmittingPost] = useState(false);
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const mediaInputRef = useRef(null);
+  const textInputRef = useRef(null);
+  const previewUrls = useRef(new Set());
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest("/posts")
+      .then(({ posts: latestPosts }) => {
+        if (!cancelled) setPosts(latestPosts);
+      })
+      .catch((error) => {
+        if (!cancelled) setPostsError(error.message || "Could not load posts.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingPosts(false);
+      });
+    return () => {
+      cancelled = true;
+      previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls.current.clear();
+    };
+  }, []);
+
+  const handleMediaChange = (event) => {
+    const files = Array.from(event.currentTarget.files || []);
+    event.currentTarget.value = "";
+    if (!files.length) return;
+    if (selectedMedia.length + files.length > maxPostMediaFiles) {
+      setPostError(`Choose up to ${maxPostMediaFiles} media files per post.`);
+      return;
+    }
+    if (files.some((file) => !acceptedMediaTypes.includes(file.type))) {
+      setPostError("Choose JPEG, PNG, GIF, or WebP images, or MP4, WebM, or MOV videos.");
+      return;
+    }
+    if (files.some((file) => file.size > maxPostMediaBytes)) {
+      setPostError("Each media file must be 10 MB or smaller.");
+      return;
+    }
+    const additions = files.map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      previewUrls.current.add(previewUrl);
+      return { file, previewUrl };
+    });
+    setSelectedMedia((current) => [...current, ...additions]);
+    setPostError("");
+  };
+
+  const removeSelectedMedia = (previewUrl) => {
+    URL.revokeObjectURL(previewUrl);
+    previewUrls.current.delete(previewUrl);
+    setSelectedMedia((current) => current.filter((item) => item.previewUrl !== previewUrl));
+  };
+
+  const closeComposer = () => {
+    if (isSubmittingPost) return;
+    selectedMedia.forEach(({ previewUrl }) => {
+      URL.revokeObjectURL(previewUrl);
+      previewUrls.current.delete(previewUrl);
+    });
+    setSelectedMedia([]);
+    setPostText("");
+    setPostError("");
+    setShowEmojiPicker(false);
+    setIsComposerOpen(false);
+  };
+
+  const insertEmoji = (emoji) => {
+    const input = textInputRef.current;
+    const start = input?.selectionStart ?? postText.length;
+    const end = input?.selectionEnd ?? start;
+    setPostText(`${postText.slice(0, start)}${emoji}${postText.slice(end)}`);
+    requestAnimationFrame(() => {
+      input?.focus();
+      input?.setSelectionRange(start + emoji.length, start + emoji.length);
+    });
+  };
+
+  const handleCreatePost = async (event) => {
+    event.preventDefault();
+    const text = postText.trim();
+    if (!text && selectedMedia.length === 0) {
+      setPostError("Write something or add media before posting.");
+      return;
+    }
+    const formData = new FormData();
+    formData.append("text", text);
+    selectedMedia.forEach(({ file }) => formData.append("media", file));
+    setIsSubmittingPost(true);
+    setPostError("");
+    try {
+      const { post } = await apiRequest("/posts", { method: "POST", body: formData });
+      setPosts((current) => [post, ...current]);
+      setPostText("");
+      selectedMedia.forEach(({ previewUrl }) => {
+        URL.revokeObjectURL(previewUrl);
+        previewUrls.current.delete(previewUrl);
+      });
+      setSelectedMedia([]);
+      setShowEmojiPicker(false);
+      setIsComposerOpen(false);
+    } catch (error) {
+      setPostError(error.message || "Could not publish your post.");
+    } finally {
+      setIsSubmittingPost(false);
+    }
+  };
+
+  return (
+    <section className={standalone ? "feed-section newsfeed-page" : "feed-section"} id="feed">
+      <div className="section-header">
+        <div><h2>Community Feed</h2><p>See what's happening around you.</p></div>
+        <div className="feed-header-actions">
+          <span className="filter-button">Latest⌄</span>
+          <button type="button" className="open-composer-button" onClick={() => setIsComposerOpen(true)}>+ Create post</button>
+        </div>
+      </div>
+
+      {isComposerOpen && (
+        <div className="composer-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeComposer(); }} onKeyDown={(event) => { if (event.key === "Escape") closeComposer(); }}>
+          <section className="composer-dialog" role="dialog" aria-modal="true" aria-labelledby="create-post-title">
+            <div className="composer-dialog-header">
+              <div><h3 id="create-post-title">Create a post</h3><p>Share a moment with your community.</p></div>
+              <button type="button" className="composer-close-button" onClick={closeComposer} aria-label="Close post composer">×</button>
+            </div>
+            <form className="create-post" onSubmit={handleCreatePost}>
+              <div className="composer-input-row">
+                <div className="user-avatar">{user.name?.charAt(0).toUpperCase() || "L"}</div>
+                <textarea ref={textInputRef} autoFocus value={postText} onChange={(event) => setPostText(event.target.value)} maxLength={500} placeholder={`What's happening, ${user.name || "there"}?`} aria-label="Write a post" rows={3} />
+              </div>
+              {selectedMedia.length > 0 && (
+                <div className={`selected-media media-count-${selectedMedia.length}`}>
+                  {selectedMedia.map(({ file, previewUrl }) => (
+                    <div className="media-preview" key={previewUrl}>
+                      {file.type.startsWith("video/") ? <video src={previewUrl} controls preload="metadata" /> : <img src={previewUrl} alt={file.name} />}
+                      <button type="button" className="remove-media-button" onClick={() => removeSelectedMedia(previewUrl)} aria-label={`Remove ${file.name}`}>×</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <input ref={mediaInputRef} className="media-input" type="file" accept={acceptedMediaTypes.join(",")} multiple onChange={handleMediaChange} aria-label="Select images or videos" hidden />
+              {showEmojiPicker && <div className="emoji-picker" aria-label="Choose an emoji">{postEmojis.map((emoji) => <button type="button" key={emoji} onClick={() => insertEmoji(emoji)} aria-label={`Insert ${emoji}`}>{emoji}</button>)}</div>}
+              <div className="composer-footer">
+                <div className="post-options">
+                  <button type="button" onClick={() => mediaInputRef.current?.click()} disabled={isSubmittingPost}>▧ Add media</button>
+                  <button type="button" onClick={() => setShowEmojiPicker((current) => !current)} aria-expanded={showEmojiPicker}>☺ Emoji</button>
+                  <span>{selectedMedia.length}/{maxPostMediaFiles} files</span>
+                </div>
+                <div className="composer-submit"><span>{postText.length}/500</span><button className="post-button" type="submit" disabled={isSubmittingPost}>{isSubmittingPost ? "Posting..." : "Create Post"}</button></div>
+              </div>
+              {postError && <p className="composer-error" role="alert">{postError}</p>}
+            </form>
+          </section>
+        </div>
+      )}
+
+      {isLoadingPosts ? <p className="feed-message">Loading posts...</p> : postsError ? <p className="feed-message feed-error" role="alert">{postsError}</p> : posts.length === 0 ? <p className="feed-message">No posts yet. Share the first update!</p> : posts.map((post) => {
+        const authorName = post.author?.name || "LIKO Member";
+        return (
+          <article className="post-card" key={post._id}>
+            <div className="post-header">
+              <div className="post-avatar">{authorName.charAt(0).toUpperCase()}</div>
+              <div className="post-user"><strong>{authorName}</strong><small>{post.author?.username ? `@${post.author.username} · ` : ""}{formatPostDate(post.createdAt)}</small></div>
+            </div>
+            {post.text && <p className="post-content">{post.text}</p>}
+            {post.media?.length > 0 && (
+              <div className={`post-media media-count-${post.media.length}`}>
+                {post.media.map((media) => <div className="post-media-item" key={media.url}>{media.mimeType.startsWith("video/") ? <video src={media.url} controls preload="metadata" /> : <img src={media.url} alt={`Media shared by ${authorName}`} loading="lazy" />}</div>)}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  );
+}

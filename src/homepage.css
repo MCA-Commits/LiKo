@@ -508,6 +508,11 @@ button.menu-item {
   align-items: start;
 }
 
+.newsfeed-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
 .section-header {
   display: flex;
   align-items: center;
