@@ -682,6 +682,42 @@
 	gap: 12px;
 }
 
+/* Scope the profile statistics so homepage dashboard styles cannot force
+   three wide cards into the narrower profile column. */
+.liko-profile .stats-grid {
+	width: 100%;
+	min-width: 0;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin: 0;
+}
+
+.liko-profile .activity-card .stat-card {
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr);
+	align-items: start;
+	gap: 4px 9px;
+	min-width: 0;
+	padding: 14px;
+}
+
+.liko-profile .activity-card .stat-card > span {
+	grid-row: 1 / span 2;
+	margin: 0;
+}
+
+.liko-profile .activity-card .stat-card strong {
+	min-width: 0;
+	font-size: clamp(18px, 2vw, 24px);
+	line-height: 1.2;
+}
+
+.liko-profile .activity-card .stat-card small {
+	min-width: 0;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
 .stat-card {
 	background: #f7f9fc;
 	border: 1px solid #edf1f6;
