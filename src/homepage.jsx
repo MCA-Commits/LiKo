@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Profile from "./Profile.jsx";
+import Friends from "./Friends.jsx";
 import "./homepage.css";
 import { apiRequest } from "./api.js";
 import likoLogo from "./assets/liko-logo.png";
@@ -23,14 +24,6 @@ function formatPostDate(dateValue) {
     ? ""
     : date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
-
-const friends = [
-  { name: "Vijay", initials: "V", color: "#346cc7" },
-  { name: "Harish", initials: "H", color: "#8756c9" },
-  { name: "Priya", initials: "P", color: "#ed729f" },
-  { name: "Nithya", initials: "N", color: "#d69b37" },
-  { name: "Arun", initials: "A", color: "#399d72" },
-];
 
 function HomePage({ user, onUserUpdated, onLogout }) {
   const [posts, setPosts] = useState([]);
@@ -294,6 +287,8 @@ function HomePage({ user, onUserUpdated, onLogout }) {
               embedded
               initialTab={activePage}
             />
+          ) : activePage === "friends" ? (
+            <Friends onDiscover={() => setActivePage("discover")} />
           ) : activePage === "messages" || activePage === "notifications" ? (
             <section className="empty-feature-page">
               <span>{activePage === "messages" ? "✉" : "♧"}</span>
@@ -539,33 +534,14 @@ function HomePage({ user, onUserUpdated, onLogout }) {
               {/* ONLINE FRIENDS */}
               <div className="panel-card" id="friends">
                 <div className="panel-heading">
-                  <h3>Online Friends</h3>
-                  <a href="#friends">See all</a>
+                  <h3>Friends</h3>
+                  <button type="button" onClick={() => setActivePage("friends")}>See all</button>
                 </div>
 
-                {friends.map((friend) => (
-                  <div className="friend-item" key={friend.name}>
-                    <div
-                      className="friend-avatar"
-                      style={{ background: friend.color }}
-                    >
-                      {friend.initials}
-                      <span className="online-dot"></span>
-                    </div>
-
-                    <div className="friend-info">
-                      <strong>{friend.name}</strong>
-                      <small>Active now</small>
-                    </div>
-
-                    <button
-                      className="chat-icon"
-                      aria-label={`Message ${friend.name}`}
-                    >
-                      ✉
-                    </button>
-                  </div>
-                ))}
+                <div className="friends-panel-empty">
+                  <p>Your campus circle is waiting to grow.</p>
+                  <button type="button" onClick={() => setActivePage("friends")}>Find students →</button>
+                </div>
               </div>
 
               {/* COMMUNITIES */}

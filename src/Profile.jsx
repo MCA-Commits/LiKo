@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import "./Profile.css";
 import About from "./about.jsx";
+import DiscoverPeople from "./DiscoverPeople.jsx";
 import { apiRequest } from "./api.js";
 import likoLogo from "./assets/liko-logo.png";
 
@@ -77,11 +78,6 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 	const [interestedEvents, setInterestedEvents] = useState([]);
 	const [joinedCommunities, setJoinedCommunities] = useState(() => readJoinedCommunities(user._id || user.username));
 	const [expandedCommunity, setExpandedCommunity] = useState(null);
-	const [discoverPeople, setDiscoverPeople] = useState([]);
-	const [discoverLoading, setDiscoverLoading] = useState(initialTab === "discover");
-	const [discoverError, setDiscoverError] = useState("");
-	const [discoverSearch, setDiscoverSearch] = useState("");
-	const [discoverFilter, setDiscoverFilter] = useState("all");
 	const [image, setImage] = useState(null);
 	const [newInterest, setNewInterest] = useState("");
 	const [message, setMessage] = useState("");
@@ -94,38 +90,8 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 	const fileRef = useRef(null);
 
 	const openDiscover = () => {
-		setDiscoverLoading(true);
-		setDiscoverError("");
 		setActiveTab("discover");
 	};
-
-	useEffect(() => {
-		if (activeTab !== "discover") return undefined;
-
-		let cancelled = false;
-		apiRequest("/users/discover")
-			.then(({ people }) => {
-				if (!cancelled) setDiscoverPeople(people);
-			})
-			.catch((error) => {
-				if (!cancelled) setDiscoverError(error.message || "Could not load students.");
-			})
-			.finally(() => {
-				if (!cancelled) setDiscoverLoading(false);
-			});
-
-		return () => { cancelled = true; };
-	}, [activeTab]);
-
-	const filteredPeople = discoverPeople.filter((person) => {
-		const query = discoverSearch.trim().toLowerCase();
-		const matchesSearch = !query || [person.name, person.username, person.department, person.college, ...(person.interests || [])]
-			.some((value) => String(value || "").toLowerCase().includes(query));
-		const matchesFilter = discoverFilter === "all"
-			|| (discoverFilter === "interests" && person.sharedInterests.length > 0)
-			|| (discoverFilter === "department" && person.sameDepartment);
-		return matchesSearch && matchesFilter;
-	});
 
 	const handlePrivacyChange = async (enabled) => {
 		setPrivacy(enabled);
@@ -286,13 +252,7 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 
 				<button
 					className={activeTab === "discover" ? "nav-item active" : "nav-item"}
-				onClick={() => {
-					if (activeTab !== "discover") {
-						setDiscoverError("");
-						setDiscoverLoading(true);
-						setActiveTab("discover");
-					}
-				}}
+					onClick={openDiscover}
 				>
 					<span>♧</span> Discover People
 				</button>
@@ -547,52 +507,7 @@ function Profile({ user, onUserUpdated, onLogout, onThemeChange = () => {}, embe
 
 					</>
 				) : activeTab === "discover" ? (
-					<section className="people-page">
-						<div className="people-heading">
-							<div>
-								<span className="people-eyebrow">YOUR CAMPUS COMMUNITY</span>
-								<h2>Find people who get you.</h2>
-								<p>People are ranked by shared interests, department, college, and year.</p>
-							</div>
-							<span className="people-count">{filteredPeople.length} students</span>
-						</div>
-
-						<div className="people-controls">
-							<input type="search" value={discoverSearch} onChange={(event) => setDiscoverSearch(event.target.value)} placeholder="Search names, departments, or interests" aria-label="Search students" />
-							<div className="people-filters" aria-label="Filter students">
-								{[["all", "Everyone"], ["interests", "Shared interests"], ["department", "My department"]].map(([value, label]) => (
-									<button key={value} className={discoverFilter === value ? "selected" : ""} onClick={() => setDiscoverFilter(value)}>{label}</button>
-								))}
-							</div>
-						</div>
-
-						{discoverLoading ? (
-							<div className="people-empty">Finding people for you…</div>
-						) : discoverError ? (
-							<div className="people-empty people-error">{discoverError}</div>
-						) : filteredPeople.length ? (
-							<div className="people-grid">
-								{filteredPeople.map((person) => (
-									<article className="person-card" key={person._id}>
-										<div className="person-card-top">
-											<span className="person-avatar">{person.name?.charAt(0).toUpperCase() || "?"}</span>
-											<span className="person-match">{person.sharedInterests.length ? `${person.sharedInterests.length} interests in common` : person.sameDepartment ? "Same department" : person.sameCollege ? "Same college" : person.sameYear ? "Same year" : "LIKO student"}</span>
-										</div>
-										<h3>{person.name}</h3>
-										<p className="person-username">@{person.username}</p>
-										<p className="person-details">{person.department} · {person.year}</p>
-										<p className="person-college">{person.college}</p>
-										{person.bio && <p className="person-bio">{person.bio}</p>}
-										{person.sharedInterests.length > 0 ? (
-											<div className="person-interests"><strong>In common</strong><div>{person.sharedInterests.map((interest) => <span key={interest}>{interest}</span>)}</div></div>
-										) : <p className="person-no-interests">You may share a campus, class, or year.</p>}
-									</article>
-								))}
-							</div>
-						) : (
-							<div className="people-empty">{discoverPeople.length ? "No students match those filters. Try another search." : "No discoverable students yet. Invite classmates to join LIKO!"}</div>
-						)}
-					</section>
+					<DiscoverPeople />
 				) : activeTab === "communities" ? (
 					<section className="communities-page">
 						<div className="communities-heading">

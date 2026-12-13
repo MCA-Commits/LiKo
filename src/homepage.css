@@ -925,6 +925,30 @@ button.menu-item {
   margin-bottom: 0;
 }
 
+.friends-panel-empty {
+  padding: 13px;
+  border-radius: 10px;
+  background: #f4f7fc;
+}
+
+.friends-panel-empty p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.friends-panel-empty button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .friend-avatar {
   position: relative;
   width: 36px;
@@ -1124,6 +1148,10 @@ button.menu-item {
 .app-dark .friend-info small,
 .app-dark .community-item small {
   color: var(--muted);
+}
+
+.app-dark .friends-panel-empty {
+  background: #1d2b40;
 }
 
 .app-dark .menu-item {
